@@ -2,6 +2,12 @@
 # (the birth control schedule feature is not merged yet). They are commented
 # out, not deleted. Re-enable them with that feature.
 en:
+  native:
+    sign_in:
+      continue: "Continue"
+    callback:
+      return_to_app: "Sign-in complete. Return to Season to continue."
+      open_app: "Open Season"
 
   beta_onboarding:
     eyebrow_beta: "BETA"
@@ -213,6 +219,15 @@ en:
       authentication_failed: "Authentication failed. Please try again."
       email_required: "Unable to get email from %{provider}. Please sign up with email."
       creation_failed: "Unable to create account. Please try again."
+      unconfirmed: "Please confirm your email address before signing in. Check your inbox for the confirmation link."
+      email_in_use: "An account already exists for this email. Sign in with your email and password, then connect this sign-in method in Settings."
+    link:
+      linked: "%{provider} is now connected to your account."
+      already_linked: "This sign-in method is already connected to your account."
+      identity_in_use: "This sign-in method is already connected to a different account, so it can't be connected here."
+      different_identity_linked: "Your account already has a different account connected for this method. Contact support if you need to change it."
+      identity_missing: "We couldn't read the sign-in details from the provider. Please try again."
+      reauthenticate: "For your security, please sign in again before connecting a sign-in method."
   nav:
     calendar: "Calendar"
     today: "Today"
@@ -249,6 +264,7 @@ en:
         have_account: "I already have an account"
         terms_html: "I'll accept the %{terms} and the %{privacy}"
         terms_required: "You must accept the terms and privacy policy to continue."
+        policy_changed: "Our terms or privacy notice have changed. Please review the current version."
     sessions:
       new:
         title: "Log In"
@@ -683,6 +699,12 @@ en:
       password_updated_notice: "Password updated successfully"
       unable_to_update: "Unable to update password"
   settings:
+    sign_in_methods:
+      title: "Sign-in methods"
+      connect: "Connect"
+      connected: "Connected"
+      not_connected: "Not connected"
+      apple_relay: "Apple private relay addresses are supported."
     language:
       title: "Language"
       save: "Save Language"
@@ -1649,6 +1671,8 @@ en:
         why: "Enables period predictions, cycle statistics, and phase colouring on the calendar."
         rights: "You can withdraw consent. Past data will be anonymized."
   shared:
+    social_auth:
+      continue_with: "Continue with %{provider}"
     back: "< back"
     phase_banner: "You are in your %{season}"
     select_date: "Select date"
@@ -1886,3 +1910,12 @@ en:
       reminders: "Reminders"
       streaks: "Streaks & achievements"
       profile_picture: "Profile picture"
+  policy_acceptances:
+    new:
+      title: "Terms and privacy"
+      body: "Before you continue, please accept the Terms of Participation and acknowledge the Privacy Notice."
+      submit: "Continue"
+      submitting: "Please wait…"
+      account_deletion: "Delete my account"
+      logout: "Log out"
+      policy_changed: "Our terms or privacy notice have changed. Please review the current version."

@@ -11,6 +11,18 @@ module ActiveSupport
       post session_path, params: {email: user.email, password: password}
     end
 
+    # Records the current policy acceptance for a user created inside a test, the
+    # same way the registration flow does. Any test that signs a user in needs it,
+    # because the policy gate redirects users who have not accepted.
+    def accept_current_policy!(user)
+      result = PolicyAcceptanceRecorder.call(
+        user: user, language: "en", source: "email_registration", policy_version: Legal::Versions.current
+      )
+      raise "policy acceptance setup failed" unless result.success?
+
+      user
+    end
+
     # A fresh login already grants a PIN-verified grace period (see
     # Authentication#login) — tests exercising the actual PIN-lock behavior
     # need to travel past PinProtection::PIN_TIMEOUT first.

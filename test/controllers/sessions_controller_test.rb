@@ -107,18 +107,6 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_includes OmniAuth.config.allowed_hosts, "www.example.com"
   end
 
-  test "native WebView user agent bypasses the OmniAuth CSRF check" do
-    OmniAuth.config.test_mode = false
-
-    post user_google_oauth2_omniauth_authorize_path,
-      headers: {"User-Agent" => "Season Native/1.0 (iPhone; iOS 18.0)"}
-
-    assert_response :redirect
-    assert_equal "accounts.google.com", URI(response.location).host
-  ensure
-    OmniAuth.config.test_mode = false
-  end
-
   test "Google sign-in does not overwrite Google Calendar tokens" do
     @alice.update_columns(
       google_access_token: "calendar-access-token",

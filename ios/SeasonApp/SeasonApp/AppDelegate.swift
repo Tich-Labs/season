@@ -17,7 +17,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         Hotwire.registerBridgeComponents([
             ButtonComponent.self,
-            NotificationTokenComponent.self
+            NotificationTokenComponent.self,
+            NativeSignInComponent.self
         ])
 
         Hotwire.registerRouteDecisionHandlers([

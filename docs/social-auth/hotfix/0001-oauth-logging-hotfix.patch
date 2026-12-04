@@ -1,0 +1,183 @@
+diff --git a/app/controllers/application_controller.rb b/app/controllers/application_controller.rb
+index 6cd5423..3db6a8c 100644
+--- a/app/controllers/application_controller.rb
++++ b/app/controllers/application_controller.rb
+@@ -3,6 +3,10 @@ class ApplicationController < ActionController::Base
+   include PinProtection
+   include Pundit::Authorization
+ 
++  # An unsafe redirect is a programming error. Its exception message embeds the
++  # target URL (including any query string), so log only the host (O-23).
++  rescue_from ActionController::Redirecting::OpenRedirectError, with: :handle_blocked_redirect
++
+   before_action :set_locale
+   before_action :set_sentry_user_context
+   helper_method :safe_back_path
+@@ -107,4 +111,16 @@ class ApplicationController < ActionController::Base
+   def set_noindex
+     response.headers["X-Robots-Tag"] = "noindex, nofollow"
+   end
++
++  private
++
++  def handle_blocked_redirect(exception)
++    log_blocked_redirect(exception)
++    head :internal_server_error
++  end
++
++  def log_blocked_redirect(exception)
++    host = exception.message[%r{[a-z][a-z0-9+.-]*://([^/"?#\s]+)}i, 1] || "unknown"
++    Rails.logger.error "[Redirect] blocked unsafe redirect host=#{host} error=#{exception.class.name}"
++  end
+ end
+diff --git a/app/controllers/users/omniauth_callbacks_controller.rb b/app/controllers/users/omniauth_callbacks_controller.rb
+index 6ec6b27..6ace4a2 100644
+--- a/app/controllers/users/omniauth_callbacks_controller.rb
++++ b/app/controllers/users/omniauth_callbacks_controller.rb
+@@ -19,12 +19,22 @@ module Users
+     def failure
+       error = request.env["omniauth.error"]
+       error_type = request.env["omniauth.error.type"]
+-      Rails.logger.error "[OmniAuth Failure] strategy=#{params[:strategy]&.inspect} error=#{error&.class}: #{error&.message} error_type=#{error_type&.inspect} origin=#{request.env["omniauth.origin"]&.inspect}"
++      Rails.logger.error "[OmniAuth Failure] strategy=#{params[:strategy]&.inspect} error=#{error&.class}: #{error&.message} error_type=#{error_type&.inspect} origin=#{safe_origin(request.env["omniauth.origin"])}"
+       redirect_to new_session_path, alert: I18n.t("oauth.errors.authentication_failed")
+     end
+ 
+     private
+ 
++    # The origin can carry a referrer with a query string, which may hold codes or
++    # tickets. Log the path only (O-12).
++    def safe_origin(origin)
++      return "-" if origin.blank?
++
++      URI.parse(origin.to_s).path.presence || "/"
++    rescue URI::InvalidURIError
++      "-"
++    end
++
+     def handle_oauth(provider_name)
+       auth = request.env["omniauth.auth"]
+ 
+diff --git a/config/initializers/filter_parameter_logging.rb b/config/initializers/filter_parameter_logging.rb
+index dedf7ff..3da4aa8 100644
+--- a/config/initializers/filter_parameter_logging.rb
++++ b/config/initializers/filter_parameter_logging.rb
+@@ -6,6 +6,13 @@
+ Rails.application.config.filter_parameters += [
+   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
+   :pin, :api_key, :auth, :authorization, :credit_card,
++  # OAuth authorisation and login values. Never log these (hotfix: O-12).
++  :code, :state, :nonce, :code_verifier, :verifier, :ticket, :id_token,
++  :signed_request, :assertion, :client_assertion, :jwt,
++  # Apple form_post sends the person's name and email as a JSON string in a
++  # top-level `user` field on first authorisation. Only a string value is masked,
++  # so nested user[...] form params keep their existing per-field filtering.
++  ->(key, value) { value.replace("[FILTERED]") if key == "user" && value.is_a?(String) },
+   # Identity and OAuth UIDs
+   :name, :google_uid, :facebook_uid, :apple_uid,
+   # Health data (GDPR Art. 9). Partial matching also covers mood_text,
+diff --git a/test/integration/oauth_log_hotfix_test.rb b/test/integration/oauth_log_hotfix_test.rb
+new file mode 100644
+index 0000000..db7e923
+--- /dev/null
++++ b/test/integration/oauth_log_hotfix_test.rb
+@@ -0,0 +1,99 @@
++# frozen_string_literal: true
++
++require "test_helper"
++
++# Production logging hotfix (O-12, O-23). Synthetic values only (SYN-...).
++class OauthLogHotfixTest < ActionDispatch::IntegrationTest
++  SYN = {
++    "code" => "SYN-AUTHZ-CODE",
++    "state" => "SYN-STATE",
++    "nonce" => "SYN-NONCE",
++    "id_token" => "SYN-ID-TOKEN",
++    "signed_request" => "SYN-SIGNED-REQUEST",
++    "assertion" => "SYN-ASSERTION",
++    "client_assertion" => "SYN-CLIENT-ASSERTION",
++    "jwt" => "SYN-JWT",
++    "code_verifier" => "SYN-PKCE-VERIFIER",
++    "ticket" => "SYN-TICKET",
++    "verifier" => "SYN-VERIFIER"
++  }.freeze
++
++  def parameter_filter
++    ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
++  end
++
++  test "OAuth authorisation codes, state and nonce are filtered from logged parameters" do
++    filtered = parameter_filter.filter(SYN)
++
++    SYN.each_key do |key|
++      assert_equal "[FILTERED]", filtered[key], "#{key} must be filtered"
++    end
++  end
++
++  test "the Apple first-sign-in user JSON (name and email) is filtered from logged parameters" do
++    apple_user = {name: {firstName: "SYN-FIRST"}, email: "syn-person@example.invalid"}.to_json
++    filtered = parameter_filter.filter("user" => apple_user, "code" => "SYN-CODE")
++
++    assert_equal "[FILTERED]", filtered["user"]
++    assert_not_includes filtered.to_s, "syn-person@example.invalid"
++  end
++
++  test "ordinary parameters remain readable" do
++    filtered = parameter_filter.filter("locale" => "de", "controller" => "sessions")
++
++    assert_equal "de", filtered["locale"]
++    assert_equal "sessions", filtered["controller"]
++  end
++
++  test "the OAuth callback request line in the log contains no code or state" do
++    env = Rails.application.env_config.merge(
++      Rack::MockRequest.env_for("http://www.example.com/users/auth/google_oauth2/callback?code=#{SYN["code"]}&state=#{SYN["state"]}")
++    )
++
++    logged = ActionDispatch::Request.new(env).filtered_path
++
++    assert_not_includes logged, SYN["code"]
++    assert_not_includes logged, SYN["state"]
++    assert_includes logged, "[FILTERED]"
++  end
++
++  test "the Apple form_post callback body is filtered when logged" do
++    post "/users/auth/apple/callback", params: {code: SYN["code"], state: SYN["state"], id_token: SYN["id_token"]}
++
++    values = parameter_filter.filter(request.request_parameters).values.join(" ")
++
++    assert_not_includes values, SYN["code"]
++    assert_not_includes values, SYN["id_token"]
++  end
++
++  test "the failure log records the origin path only, never a query string" do
++    controller = Users::OmniauthCallbacksController.new
++
++    assert_equal "/session/new", controller.send(:safe_origin, "https://seasonv2.onrender.com/session/new?ticket=#{SYN["ticket"]}")
++    assert_equal "-", controller.send(:safe_origin, nil)
++    assert_equal "-", controller.send(:safe_origin, "http://[::bad")
++  end
++
++  test "an unsafe-redirect error is logged without the target URL or its query string" do
++    error = ActionController::Redirecting::OpenRedirectError.new(
++      "Unsafe redirect to \"https://elsewhere.example/native/callback?code=#{SYN["code"]}&state=#{SYN["state"]}\""
++    )
++    io = StringIO.new
++    original = Rails.logger
++    Rails.logger = ActiveSupport::Logger.new(io)
++
++    ApplicationController.new.send(:log_blocked_redirect, error)
++
++    logged = io.string
++    assert_not_includes logged, SYN["code"]
++    assert_not_includes logged, SYN["state"]
++    assert_includes logged, "elsewhere.example"
++  ensure
++    Rails.logger = original
++  end
++
++  test "an unsafe redirect is rescued and answered with a server error page, not the exception message" do
++    assert ApplicationController.rescue_handlers.any? { |klass, _| klass == "ActionController::Redirecting::OpenRedirectError" },
++      "OpenRedirectError must be handled by ApplicationController"
++  end
++end

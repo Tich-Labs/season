@@ -44,6 +44,33 @@
       </svg>
     </a>
 
+    <%# ── Sign-in methods: connect another provider to this account (ADR-001 section 13) ── %>
+    <div class="py-6 pb-2">
+      <h2 class="text-brand-primary text-base font-bold"><%= t("settings.sign_in_methods.title") %></h2>
+    </div>
+    <div class="border-b border-brand-divider"></div>
+
+    <% [["apple", "Apple", current_user.apple_uid, :apple],
+        ["facebook", "Facebook", current_user.facebook_uid, :facebook],
+        ["google_oauth2", "Google", current_user.google_uid, :google_oauth2]].each do |key, label, uid, provider| %>
+      <div class="flex items-center gap-4 py-4" data-sign-in-method="<%= key %>" data-connected="<%= uid.present? %>">
+        <span class="flex-1 text-brand-primary text-base font-medium"><%= label %></span>
+        <% if uid.present? %>
+          <span class="text-brand-primary text-sm"><%= t("settings.sign_in_methods.connected") %></span>
+        <% else %>
+          <%= button_to omniauth_authorize_path(:user, provider),
+                method: :post,
+                params: { origin: "settings_link" },
+                data: { turbo: false },
+                form: { data: { controller: "submit-guard", action: "submit->submit-guard#start" } },
+                aria: { label: "#{t("settings.sign_in_methods.connect")} #{label}" },
+                class: "text-brand-primary text-sm font-medium underline bg-transparent border-0 p-0 cursor-pointer" do %>
+            <%= t("settings.sign_in_methods.connect") %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
     <%# ── App Settings ── %>
     <div class="py-6 pb-2">
       <h2 class="text-brand-primary text-base font-bold"><%= t("settings.edit.app_settings") %></h2>

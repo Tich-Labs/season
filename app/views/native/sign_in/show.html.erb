@@ -1,0 +1,13 @@
+<div class="bg-white min-h-dvh flex flex-col items-center justify-center px-8 max-w-app mx-auto">
+  <%= form_tag omniauth_authorize_path(:user, @provider), method: :post, id: "native-sign-in", data: { turbo: false } do %>
+    <%= hidden_field_tag :origin, @origin %>
+    <noscript>
+      <button type="submit" class="w-[322px] h-[52px] bg-brand-primary text-white text-22 font-medium rounded-lg border-0">
+        <%= t("native.sign_in.continue") %>
+      </button>
+    </noscript>
+  <% end %>
+</div>
+<script nonce="<%= content_security_policy_nonce %>">
+  document.getElementById("native-sign-in").submit()
+</script>

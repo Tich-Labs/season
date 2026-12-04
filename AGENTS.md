@@ -40,8 +40,8 @@ npx standard app/javascript/controllers/          # JS lint
 - VAPID keys not in credentials → set `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` env vars as fallback
 - `omniauth-apple` gem needs `/* global requestAnimationFrame */` in JS controllers using rAF for CI `standard` lint
 - Apple OAuth: email only sent on first auth → use UID-first lookup for repeat sign-ins
-- Apple OAuth: `omniauth-rails_csrf_protection` v2.0.1 has Rails 8.1 compat issue → patched in `config/initializers/omniauth.rb`
-- Apple OAuth + Google OAuth on iOS: session cookie is frequently not sent with `button_to` form POSTs (Safari ITP / WKWebView behavior). The CSRF monkey-patch in `config/initializers/omniauth.rb` handles BOTH exceptions AND false returns from `valid_authenticity_token?` to prevent silent OAuth redirect blocking.
+- OAuth request CSRF: validated by `omniauth-rails_csrf_protection` (`OmniAuth.config.request_validation_phase`) with forgery protection ON. **No user-agent bypass exists** and none may be added (see `docs/social-auth/`).
+- Apple OAuth callback is a cross-site POST (`form_post`). The `SameSite=Lax` Rails session cookie is NOT sent with it, so the OAuth state is carried in `lib/apple_oauth_state_bridge.rb` (`season_apple_oauth`, SameSite=None, path `/users/auth/apple`). Do not change the session cookie's SameSite to fix this.
 - OAuth buttons use `button_to` with `data: { turbo: false }` — equivalent to `form_with local: true`. Do NOT change to Turbo-based submission.
 - `calc()` CSS requires spaces around `+` or iOS Safari ignores it: `calc(60px + env(...))` NOT `calc(60px+env(...))`
 - `font-['Montserrat']` Tailwind arbitrary values break ERB compiler when combined with inline `<%= %>` in same element → use `font-sans` instead (maps to Montserrat in Tailwind config)
@@ -202,7 +202,7 @@ On Symptoms page, Submit button opens a review modal (`submit_modal_controller.j
 The `ruby_native` gem was removed — Hotwire Native is now the single native stack.
 
 - **`native_app?`** — defined in `app/controllers/application_controller.rb`; matches `(Turbo Native|Hotwire Native)` in the user agent. Consumed via `TurboNativeHelper#web_only?` and the layout's `unless native_app?` gates.
-- **Detection source** — the iOS app sets `Hotwire.config.applicationUserAgentPrefix = "Season Native"` (`AppDelegate.swift:12`); hotwire-native-ios then composes a UA like `Season Native Hotwire Native iOS; Turbo Native iOS; …`, which `native_app?` matches. `config/initializers/omniauth.rb` separately keys the OAuth CSRF relaxation on the `Season Native` prefix.
+- **Detection source** — the iOS app sets `Hotwire.config.applicationUserAgentPrefix = "Season Native"` (`AppDelegate.swift:12`); hotwire-native-ios then composes a UA like `Season Native Hotwire Native iOS; Turbo Native iOS; …`, which `native_app?` matches. The OAuth CSRF user-agent relaxation was removed (see `docs/social-auth/DECISION-LOG.md` D2); the prefix is no longer used for OAuth.
 - **Layout hooks** in `app/views/layouts/application.html.erb`: `data-native-app` on `<html>`, the `native` stylesheet, and the `native-inset` class on `<main>`. The safe-area spacer CSS lives in `app/assets/stylesheets/native.css`.
 - **Gated on `unless native_app?`**: PWA update banner, feedback + support modals.
 

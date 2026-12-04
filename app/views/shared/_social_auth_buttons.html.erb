@@ -1,0 +1,38 @@
+<%# Option B social authentication (approved). One component for Login and Sign Up.
+    Buttons are vertically stacked, equal width and height, labelled "Continue with <provider>".
+    origin: "login" or "registration" (returned to the originating screen on cancel or failure).
+    Provider styling follows each provider's guidance; see docs/social-auth/BRANDING-REVIEW.md. %>
+<% origin = local_assigns.fetch(:origin) %>
+<div class="w-full max-w-[322px] mx-auto flex flex-col gap-3" data-social-auth>
+
+  <%= button_to omniauth_authorize_path(:user, :apple),
+        method: :post,
+        params: { origin: origin },
+        data: { turbo: false, **native_button_data(origin, "apple") },
+        form: { data: { controller: "submit-guard", action: "submit->submit-guard#start" } },
+        class: "w-full h-[52px] rounded-lg flex items-center justify-center gap-2 px-3 bg-black text-white text-base font-medium border-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait" do %>
+    <%= image_tag "apple-logo.png", alt: "", aria: { hidden: true }, class: "w-[22px] h-[22px] object-contain" %>
+    <span class="whitespace-nowrap text-[15px]"><%= t("shared.social_auth.continue_with", provider: "Apple") %></span>
+  <% end %>
+
+  <%= button_to omniauth_authorize_path(:user, :facebook),
+        method: :post,
+        params: { origin: origin },
+        data: { turbo: false, **native_button_data(origin, "facebook") },
+        form: { data: { controller: "submit-guard", action: "submit->submit-guard#start" } },
+        class: "w-full h-[52px] rounded-lg flex items-center justify-center gap-2 px-3 bg-[#1877F2] text-white text-base font-medium border-0 cursor-pointer disabled:opacity-60 disabled:cursor-wait" do %>
+    <%= image_tag "facebook.png", alt: "", aria: { hidden: true }, class: "w-[22px] h-[22px] object-contain" %>
+    <span class="whitespace-nowrap text-[15px]"><%= t("shared.social_auth.continue_with", provider: "Facebook") %></span>
+  <% end %>
+
+  <%= button_to omniauth_authorize_path(:user, :google_oauth2),
+        method: :post,
+        params: { origin: origin },
+        data: { turbo: false, **native_button_data(origin, "google_oauth2") },
+        form: { data: { controller: "submit-guard", action: "submit->submit-guard#start" } },
+        class: "w-full h-[52px] rounded-lg flex items-center justify-center gap-2 px-3 bg-white text-[#1F1F1F] text-base font-medium border border-[#747775] cursor-pointer disabled:opacity-60 disabled:cursor-wait" do %>
+    <%= image_tag "google-g-official.svg", alt: "", aria: { hidden: true }, class: "w-[18px] h-[18px] object-contain" %>
+    <span class="whitespace-nowrap text-[15px]"><%= t("shared.social_auth.continue_with", provider: "Google") %></span>
+  <% end %>
+
+</div>

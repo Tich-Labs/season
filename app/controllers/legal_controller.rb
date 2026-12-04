@@ -5,6 +5,9 @@
 # search engines.
 class LegalController < ApplicationController
   allow_unauthenticated_access
+  # Policy pages must stay readable at every step, including before onboarding is complete.
+  skip_onboarding_requirement
+  skip_policy_acceptance
   layout "beta"
 
   # Where the legal page can send someone back to. The person who taps the

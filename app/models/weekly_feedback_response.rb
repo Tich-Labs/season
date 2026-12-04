@@ -20,6 +20,8 @@ class WeeklyFeedbackResponse < ApplicationRecord
   end
 
   def forward_to_admin_inbox
+    return unless WeeklyFeedbackEmail.enabled?
+
     WeeklyFeedbackMailer.summary(self).deliver_later
   rescue => e
     Rails.logger.error "WeeklyFeedbackMailer enqueue failed for Response##{id}: #{e.message}"

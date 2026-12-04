@@ -105,11 +105,11 @@ class CalendarControllerTest < ActionDispatch::IntegrationTest
   # the unfilled calendar and no FAB at all (neither "+" nor calendar-home;
   # the latter was already hidden on this page regardless of data).
   test "GET /calendar shows no FAB at all for a first-instance user with no period data" do
-    first_instance_user = User.create!(
+    first_instance_user = accept_current_policy!(User.create!(
       email: "firstinstance@example.com", name: "Test", password: "password123", password_confirmation: "password123",
       birthday: 30.years.ago, has_regular_cycle: true, uses_hormonal_birth_control: false,
       food_preference: "omnivore", onboarding_completed: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
 
     sign_in_as(first_instance_user)
     get user_root_path
@@ -121,11 +121,11 @@ class CalendarControllerTest < ActionDispatch::IntegrationTest
   # Figma node 12048-15617 — full-screen "no data yet" modal, dismissible,
   # shown alongside (not instead of) the persistent no_period_data banner.
   test "GET /calendar shows the no-cycle-data modal for a first-instance user with no period data" do
-    first_instance_user = User.create!(
+    first_instance_user = accept_current_policy!(User.create!(
       email: "firstinstance2@example.com", name: "Test", password: "password123", password_confirmation: "password123",
       birthday: 30.years.ago, has_regular_cycle: true, uses_hormonal_birth_control: false,
       food_preference: "omnivore", onboarding_completed: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
 
     sign_in_as(first_instance_user)
     get user_root_path

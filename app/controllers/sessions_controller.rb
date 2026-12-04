@@ -1,4 +1,5 @@
 class SessionsController < ApplicationController
+  skip_policy_acceptance
   layout "launch"
   allow_unauthenticated_access only: [:new, :create, :user_status, :pin_login]
   skip_onboarding_requirement
@@ -8,6 +9,7 @@ class SessionsController < ApplicationController
 
   def new
     @user = User.new
+    flash.now[:alert] ||= NativeSignInErrors.alert_for(params[:native_error])
   end
 
   def create

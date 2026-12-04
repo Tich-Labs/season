@@ -25,6 +25,39 @@ class UserTest < ActiveSupport::TestCase
 
   # --- Instance methods ---
 
+  test "a provider identity can belong to only one account" do
+    @alice.update_columns(google_uid: "g-shared")
+    bob = users(:bob)
+    bob.google_uid = "g-shared"
+
+    assert_not bob.valid?
+    assert_includes bob.errors[:google_uid], "has already been taken"
+  end
+
+  test "blank provider identities do not collide" do
+    assert_nil @alice.google_uid
+    bob = users(:bob)
+    bob.google_uid = nil
+    assert bob.valid?
+  end
+
+  test "disconnecting Google Calendar keeps the Google sign-in identity" do
+    @alice.update_columns(
+      google_uid: "g-alice",
+      google_access_token: "access",
+      google_refresh_token: "refresh",
+      calendar_sync_level: "two_way"
+    )
+
+    @alice.clear_google_calendar_tokens!
+
+    @alice.reload
+    assert_equal "g-alice", @alice.google_uid
+    assert_nil @alice.google_access_token
+    assert_nil @alice.google_refresh_token
+    assert_equal "off", @alice.calendar_sync_level
+  end
+
   test "push to Google is allowed only for two-way sync" do
     @alice.update!(google_access_token: "access", google_refresh_token: "refresh", calendar_sync_level: "two_way")
     assert @alice.google_calendar_push_allowed?

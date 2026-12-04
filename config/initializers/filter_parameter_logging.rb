@@ -6,6 +6,11 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   :pin, :api_key, :auth, :authorization, :credit_card,
+  # OAuth and login-ticket values (docs/social-auth/ADR-001 section 4, P-2).
+  # Authorisation codes, state/nonce, PKCE verifiers, login tickets, ID tokens,
+  # signed requests and client assertions must never reach the logs.
+  :code, :state, :nonce, :code_verifier, :verifier, :ticket, :id_token,
+  :signed_request, :assertion, :client_assertion, :jwt,
   # Identity and OAuth UIDs
   :name, :google_uid, :facebook_uid, :apple_uid,
   # Health data (GDPR Art. 9). Partial matching also covers mood_text,

@@ -1,0 +1,47 @@
+<div class="bg-white min-h-dvh flex flex-col items-center justify-between px-8 max-w-app mx-auto" style="padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px))">
+
+  <div class="w-full text-center">
+    <h1 class="text-brand-primary text-4xl font-bold uppercase tracking-[3.24px] text-center">
+      <%= t("policy_acceptances.new.title") %>
+    </h1>
+  </div>
+
+  <div class="w-full text-center mt-6">
+    <p class="text-brand-primary text-base font-normal leading-snug"><%= t("policy_acceptances.new.body") %></p>
+  </div>
+
+  <div class="w-full mt-8">
+    <%= form_with url: policy_accept_path, method: :post, local: true do |f| %>
+      <%= hidden_field_tag :policy_version, @policy_version %>
+
+      <div class="flex items-start gap-[17px] mt-[19px]">
+        <input type="checkbox" required name="terms_accepted" value="1"
+               class="mt-1 w-[31px] h-[27px] accent-brand-primary rounded-lg shrink-0 <%= 'border-2 border-brand-primary' if @error_type == :not_accepted %>">
+        <span class="text-brand-primary text-base font-normal leading-snug">
+          <%= t("devise.registrations.new.terms_html",
+                terms: link_to(t("registrations.new.terms_link"), terms_path, class: "text-brand-primary underline"),
+                privacy: link_to(t("registrations.new.privacy_link"), privacy_path, class: "text-brand-primary underline")) %>
+        </span>
+      </div>
+
+      <% if @error_type %>
+        <p role="alert" class="text-brand-primary text-sm mt-2">
+          <%= @error_type == :not_accepted ? t("devise.registrations.new.terms_required") : t("policy_acceptances.new.policy_changed") %>
+        </p>
+      <% end %>
+
+      <div class="flex justify-center mt-8">
+        <%= f.submit t("policy_acceptances.new.submit"),
+            data: {disable_with: t("policy_acceptances.new.submitting")},
+            class: "w-[322px] h-[52px] bg-brand-primary text-white text-22 font-medium tracking-p66 rounded-lg border-0 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="w-full text-center mt-[22px] flex flex-col gap-3">
+    <%= link_to t("policy_acceptances.new.account_deletion"), account_deletion_path, class: "text-brand-primary text-base font-normal no-underline" %>
+    <%= button_to t("policy_acceptances.new.logout"), session_path, method: :delete, form: {data: {turbo: false}},
+          class: "text-brand-primary text-base font-normal bg-transparent border-0 p-0 underline cursor-pointer" %>
+  </div>
+
+</div>

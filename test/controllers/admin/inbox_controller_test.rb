@@ -2,10 +2,10 @@ require "test_helper"
 
 class Admin::InboxControllerTest < ActionDispatch::IntegrationTest
   def setup
-    @admin = User.create!(
+    @admin = accept_current_policy!(User.create!(
       email: "inboxadmin@example.com", name: "Inbox Admin", password: "password123", password_confirmation: "password123",
       admin: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
     Feedback.delete_all
     Feedback.create!(user: @admin, type: "bug_report", message: "Old archived bug", active: false)
     Feedback.create!(user: @admin, type: "bug_report", message: "Fresh open bug")

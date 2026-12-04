@@ -2,6 +2,12 @@
 # (the birth control schedule feature is not merged yet). They are commented
 # out, not deleted. Re-enable them with that feature.
 de:
+  native:
+    sign_in:
+      continue: "Weiter"
+    callback:
+      return_to_app: "Anmeldung abgeschlossen. Kehre zu Season zurück, um fortzufahren."
+      open_app: "Season öffnen"
 
   beta_onboarding:
     eyebrow_beta: "BETA"
@@ -260,6 +266,7 @@ de:
         have_account: "Ich habe bereits ein Konto"
         terms_html: "Ich akzeptiere die %{terms} und die %{privacy}"
         terms_required: "Du musst die Nutzungsbedingungen und Datenschutzbestimmungen akzeptieren."
+        policy_changed: "Unsere Nutzungsbedingungen oder Datenschutzhinweise haben sich geändert. Bitte prüfe die aktuelle Fassung."
     sessions:
       new:
         title: "Anmelden"
@@ -729,6 +736,12 @@ de:
       wrong_pin: "Falscher PIN. Bitte versuche es erneut."
       rate_limited: "Zu viele Versuche. Bitte warte 15 Minuten."
   settings:
+    sign_in_methods:
+      title: "Anmeldemethoden"
+      connect: "Verbinden"
+      connected: "Verbunden"
+      not_connected: "Nicht verbunden"
+      apple_relay: "Apple-Privatrelay-Adressen werden unterstützt."
     language:
       title: "Sprache"
       save: "Sprache speichern"
@@ -1238,6 +1251,15 @@ de:
       authentication_failed: "Authentifizierung fehlgeschlagen. Bitte versuche es erneut."
       email_required: "E-Mail von %{provider} konnte nicht abgerufen werden. Bitte melde dich mit E-Mail an."
       creation_failed: "Konto konnte nicht erstellt werden. Bitte versuche es erneut."
+      unconfirmed: "Bitte bestätige zuerst deine E-Mail-Adresse, bevor du dich anmeldest. Prüfe deinen Posteingang auf den Bestätigungslink."
+      email_in_use: "Für diese E-Mail-Adresse existiert bereits ein Konto. Melde dich mit E-Mail und Passwort an und verbinde diese Anmeldemethode dann in den Einstellungen."
+    link:
+      linked: "%{provider} ist jetzt mit deinem Konto verbunden."
+      already_linked: "Diese Anmeldemethode ist bereits mit deinem Konto verbunden."
+      identity_in_use: "Diese Anmeldemethode ist bereits mit einem anderen Konto verbunden und kann hier nicht verbunden werden."
+      different_identity_linked: "Dein Konto hat für diese Methode bereits ein anderes verbundenes Konto. Wende dich an den Support, wenn du das ändern möchtest."
+      identity_missing: "Die Anmeldedaten des Anbieters konnten nicht gelesen werden. Bitte versuche es erneut."
+      reauthenticate: "Melde dich aus Sicherheitsgründen bitte erneut an, bevor du eine Anmeldemethode verbindest."
   symptoms:
     show:
       mood: "Stimmung"
@@ -1660,6 +1682,8 @@ de:
         why: "Ermöglicht Periodenvorhersagen, Zyklusstatistiken und die Phasenfärbung im Kalender."
         rights: "Du kannst die Einwilligung widerrufen. Vergangene Daten werden anonymisiert."
   shared:
+    social_auth:
+      continue_with: "Weiter mit %{provider}"
     back: "< zurück"
     phase_banner: "Du bist im %{season}"
     select_date: "Datum auswählen"
@@ -1884,3 +1908,12 @@ de:
       reminders: "Erinnerungen"
       streaks: "Streaks & Erfolge"
       profile_picture: "Profilbild"
+  policy_acceptances:
+    new:
+      title: "Nutzungsbedingungen und Datenschutz"
+      body: "Bevor du fortfährst, akzeptiere bitte die Teilnahmebedingungen und bestätige die Datenschutzhinweise."
+      submit: "Weiter"
+      submitting: "Bitte warten…"
+      account_deletion: "Mein Konto löschen"
+      logout: "Abmelden"
+      policy_changed: "Unsere Nutzungsbedingungen oder Datenschutzhinweise haben sich geändert. Bitte prüfe die aktuelle Fassung."

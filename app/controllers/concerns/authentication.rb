@@ -4,6 +4,9 @@ module Authentication
   included do
     helper_method :authenticated?, :returning_user?
     before_action :authenticate_user, unless: :devise_controller?
+    # Shared policy gate (Terms and Privacy). Applies to every sign-in method and
+    # platform, and runs before onboarding so no data is entered before acceptance.
+    before_action :require_policy_acceptance, if: :authenticated?, unless: :devise_controller?
     before_action :require_onboarding_completed, if: :authenticated?
   end
 
@@ -14,6 +17,13 @@ module Authentication
 
     def skip_onboarding_requirement(**)
       skip_before_action(:require_onboarding_completed, **)
+    end
+
+    # Only for routes that must stay reachable without acceptance: the acceptance
+    # page itself, legal pages, logout, account deletion and data access. See
+    # docs/social-auth/ADR-001-native-authentication.md section 14.
+    def skip_policy_acceptance(**)
+      skip_before_action(:require_policy_acceptance, **)
     end
   end
 
@@ -29,6 +39,8 @@ module Authentication
   def login(user)
     reset_session
     session[:user_id] = user.id
+    # Used to require a recent authentication before connecting a sign-in method.
+    session[:authenticated_at] = Time.current.to_i
     # A fresh login (password, PIN quick-login, or OAuth) already proves who
     # this is, so it counts as a fresh PIN unlock too — reset_session above
     # just wiped pin_verified_at, and without this the PIN modal would demand
@@ -102,6 +114,12 @@ module Authentication
     return onboarding_path(step) if step
 
     user_root_path
+  end
+
+  def require_policy_acceptance
+    return if current_user.policy_accepted?
+
+    redirect_to policy_accept_path
   end
 
   def require_onboarding_completed

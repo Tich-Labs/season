@@ -5,6 +5,7 @@
 # anyone can request deletion by email, a signed one-hour link is emailed to
 # that address, and only that link can destroy the account and its data.
 class AccountDeletionController < ApplicationController
+  skip_policy_acceptance
   allow_unauthenticated_access
   layout "beta"
 

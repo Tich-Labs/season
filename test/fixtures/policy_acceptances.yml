@@ -1,0 +1,14 @@
+# Fixture users are treated as having accepted the current policy version, so
+# existing feature tests are not gated. Gate tests remove these rows explicitly.
+<% %w[alice bob carol invited_user used_invite_user].each do |user| %>
+<% %w[terms privacy].each do |policy| %>
+<%= user %>_<%= policy %>:
+  user: <%= user %>
+  policy: <%= policy %>
+  version: "<%= Legal::Versions.current %>"
+  language: en
+  content_sha256: "<%= Legal::Versions.registered_digest(type: policy, locale: "en", version: Legal::Versions.current) %>"
+  accepted_at: <%= 1.year.ago.utc.to_fs(:db) %>
+  source: email_registration
+<% end %>
+<% end %>

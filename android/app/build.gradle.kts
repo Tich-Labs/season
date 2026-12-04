@@ -99,4 +99,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("dev.hotwire:core:1.3.2")
     implementation("dev.hotwire:navigation-fragments:1.3.2")
+    implementation("androidx.browser:browser:1.8.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

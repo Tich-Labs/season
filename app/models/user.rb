@@ -10,6 +10,20 @@ class User < ApplicationRecord
 
   validates :name, presence: true, if: :onboarding_completed?
 
+  has_many :policy_acceptances, dependent: :delete_all
+  has_many :native_login_tickets, dependent: :delete_all
+
+  # True only when BOTH the terms and the privacy acknowledgement exist for the
+  # given version. Health-data consent is deliberately not part of this check.
+  def policy_accepted?(version = Legal::Versions.current)
+    recorded = policy_acceptances.where(version: version).pluck(:policy)
+    (PolicyAcceptance::POLICIES - recorded).empty?
+  end
+
+  # One Season account per provider identity. Backed by partial unique indexes
+  # (see migration AddUniqueIndexesToUserProviderUids); this is the app-level guard.
+  validates :google_uid, :facebook_uid, :apple_uid, uniqueness: true, allow_nil: true
+
   has_one_attached :avatar
   # accept="image/*" on the file input is a client-side hint only — nothing
   # stops a request posting straight to PATCH /settings/update_avatar with an
@@ -168,44 +182,6 @@ class User < ApplicationRecord
     consent?("health_data_processing")
   end
 
-  def self.find_or_create_from_oauth(provider, auth)
-    uid_column = resolve_oauth_uid_column(provider)
-    email = auth.info.email&.downcase
-
-    # UID-first lookup handles Apple repeat logins where email is absent after first auth
-    user = find_by(uid_column => auth.uid) if auth.uid.present?
-    user ||= find_or_initialize_by(email: email) if email.present?
-    return User.new unless user
-
-    user.assign_attributes(
-      :name => auth.info.name.presence || user.name,
-      uid_column => auth.uid
-    )
-    user.language = I18n.locale.to_s if user.new_record?
-
-    if user.new_record?
-      user.skip_confirmation!
-      user.password = Devise.friendly_token[0, 20]
-      user.password_confirmation = user.password
-      user.save!
-    elsif user.public_send(uid_column).blank?
-      user.update(uid_column => auth.uid)
-    end
-
-    user
-  rescue ActiveRecord::RecordInvalid, ArgumentError
-    user || User.new
-  end
-
-  def self.resolve_oauth_uid_column(provider)
-    case provider
-    when "google_oauth2" then "google_uid"
-    when "facebook" then "facebook_uid"
-    when "apple" then "apple_uid"
-    else raise ArgumentError, "Unknown OAuth provider: #{provider}"
-    end
-  end
-
   def google_calendar_connected?
     google_access_token.present? && google_refresh_token.present?
   end
@@ -241,7 +217,6 @@ class User < ApplicationRecord
       google_refresh_token: nil,
       google_token_expires_at: nil,
       google_calendar_email: nil,
-      google_uid: nil,
       calendar_sync_level: "off"
     )
   end

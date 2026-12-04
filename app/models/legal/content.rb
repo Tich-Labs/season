@@ -14,15 +14,19 @@ class Legal::Content
   ALLOWED_TAGS = %w[p h4 ul ol li strong em b i br].freeze
   ALLOWED_ATTRIBUTES = [].freeze
 
-  def self.find(type:, locale:)
-    new(type:, locale:)
+  def self.find(type:, locale:, version: nil)
+    new(type:, locale:, version:)
   end
 
-  def initialize(type:, locale:)
+  # version: nil serves the current published text. An explicit version serves
+  # that version's snapshot (docs/legal/versions/<version>/) for audit.
+  def initialize(type:, locale:, version: nil)
     @type = type.to_s
     @locale = locale.to_s
+    @version = (version || Legal::Versions.current).to_s
     raise ArgumentError, "invalid type" unless TYPES.include?(@type)
     raise ArgumentError, "invalid locale" unless LANGUAGES.include?(@locale)
+    raise ArgumentError, "unknown policy version" unless Legal::Versions.known?(@version)
   end
 
   attr_reader :type
@@ -37,7 +41,7 @@ class Legal::Content
     end
   end
 
-  def version = "1.0"
+  attr_reader :version
 
   # Only the content of <body> is served. The surrounding document
   # (<!doctype>, <html>, <head>, <title>) is authoring scaffolding and would
@@ -73,7 +77,11 @@ class Legal::Content
   private
 
   def file_path
-    Rails.root.join("docs", "legal", "#{@type}.#{@locale}.html")
+    if @version == Legal::Versions.current
+      Rails.root.join("docs", "legal", "#{@type}.#{@locale}.html")
+    else
+      Rails.root.join("docs", "legal", "versions", @version, "#{@type}.#{@locale}.html")
+    end
   end
 
   def file_content

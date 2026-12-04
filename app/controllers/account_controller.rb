@@ -1,4 +1,5 @@
 class AccountController < ApplicationController
+  skip_policy_acceptance
   layout "application"
   before_action :authenticate_user
 

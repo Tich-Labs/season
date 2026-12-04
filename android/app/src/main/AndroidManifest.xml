@@ -12,6 +12,7 @@
         <activity
             android:name="com.seasonapp.android.activities.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -26,6 +27,13 @@
                 <data android:pathPrefix="/users/password" />
                 <data android:pathPrefix="/password" />
                 <data android:pathPrefix="/settings/google_calendar_callback" />
+            </intent-filter>
+            <!-- Native sign-in return (ADR-001 section 22). Single-use, PKCE-bound ticket. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.onrender.seasonv2.rubynative" android:host="native" android:path="/callback" />
             </intent-filter>
         </activity>
     </application>

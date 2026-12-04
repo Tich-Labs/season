@@ -2,11 +2,11 @@ require "test_helper"
 
 class ChangePasswordFlowTest < ActionDispatch::IntegrationTest
   def onboarded_user(email:)
-    User.create!(
+    accept_current_policy!(User.create!(
       email: email, name: "Test", password: "OldPass123!", password_confirmation: "OldPass123!",
       birthday: 30.years.ago, has_regular_cycle: true, uses_hormonal_birth_control: false,
       food_preference: "omnivore", onboarding_completed: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
   end
 
   test "changing password with correct current password works and is confirmed via flash" do

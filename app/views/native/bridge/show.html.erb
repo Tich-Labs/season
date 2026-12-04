@@ -1,0 +1,8 @@
+<div class="bg-white min-h-dvh flex flex-col items-center justify-center px-8 max-w-app mx-auto text-center">
+  <p class="text-brand-primary text-base font-normal"><%= t("native.callback.return_to_app") %></p>
+  <%# A tap is a user gesture, so browsers that block automatic hand-off still open the app. %>
+  <a href="<%= @handoff_target %>" class="mt-6 text-brand-primary underline text-base"><%= t("native.callback.open_app") %></a>
+</div>
+<script nonce="<%= content_security_policy_nonce %>">
+  window.location.replace(<%= @handoff_target.to_json %>)
+</script>

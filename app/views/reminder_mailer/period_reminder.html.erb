@@ -18,16 +18,6 @@
 
       <%# Date card %>
       <tr><td style="background:#FFFFFF; padding:24px 28px; border-bottom:1px solid #EDE1D5;">
-        <% if @predicted_date %>
-          <p style="color:#6B6B6B; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; margin:0 0 8px;">
-            <%= @event_type == "period_start" ? t(".expected_start") : t(".expected_end") %>
-          </p>
-          <div style="background:#FDF0EE; border-radius:12px; padding:16px 20px; display:inline-block;">
-            <p style="color:#933a35; font-size:22px; font-weight:700; margin:0;">
-              <%= l(@predicted_date, format: t("reminder_mailer.common.date_format")) %>
-            </p>
-          </div>
-        <% end %>
 
         <% if @event_type == "period_start" %>
           <p style="color:#3d2b28; font-size:14px; font-weight:400; margin:16px 0 0; line-height:1.6;">

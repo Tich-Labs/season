@@ -12,7 +12,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       email: "newuser@example.com",
       password: "securepassword1",
       password_confirmation: "securepassword1",
-      terms_accepted: "1"
+      terms_accepted: "1",
+      policy_version: Legal::Versions.current
     }
     assert_response :redirect
   end
@@ -23,7 +24,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
         email: "newuser2@example.com",
         password: "securepassword1",
         password_confirmation: "securepassword1",
-        terms_accepted: "1"
+        terms_accepted: "1",
+        policy_version: Legal::Versions.current
       }
     end
   end

@@ -7,6 +7,11 @@ import android.view.View
 import androidx.core.view.WindowCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.seasonapp.android.R
+import com.seasonapp.android.auth.NativeSignInAttempt
+import com.seasonapp.android.auth.NativeSignInBridgeComponent
+import com.seasonapp.android.auth.NativeSignInCore
+import com.seasonapp.android.auth.NativeSignInNavigation
+import com.seasonapp.android.auth.findWebView
 import com.seasonapp.android.config.AppConfig
 import com.seasonapp.android.fragments.AuthGate
 import com.seasonapp.android.fragments.SeasonWebFragment
@@ -15,6 +20,7 @@ import dev.hotwire.core.config.Hotwire
 import dev.hotwire.core.turbo.config.PathConfiguration
 import dev.hotwire.navigation.activities.HotwireActivity
 import dev.hotwire.navigation.config.defaultFragmentDestination
+import dev.hotwire.navigation.config.registerBridgeComponents
 import dev.hotwire.navigation.config.registerFragmentDestinations
 import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.tabs.HotwireBottomNavigationController
@@ -33,6 +39,8 @@ class MainActivity : HotwireActivity(), AuthGate {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Hotwire.config.applicationUserAgentPrefix = "Season Native"
+        // Bridge components must be registered before the first WebView is created (super.onCreate).
+        Hotwire.registerBridgeComponents(NativeSignInBridgeComponent.factory)
         Hotwire.defaultFragmentDestination = SeasonWebFragment::class
         Hotwire.registerFragmentDestinations(SeasonWebFragment::class)
         WindowCompat.setDecorFitsSystemWindows(window, true)
@@ -49,11 +57,34 @@ class MainActivity : HotwireActivity(), AuthGate {
 
         delegate.setCurrentNavigator(mainNavigator)
         routeAppLink(intent)
+        routeNativeCallback(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         routeAppLink(intent)
+        routeNativeCallback(intent)
+    }
+
+    /** Completes a native sign-in when the system browser returns the ticket (or a reason). */
+    private fun routeNativeCallback(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != NativeSignInCore.CALLBACK_SCHEME) return
+        val webView = findWebView(findViewById(android.R.id.content)) ?: return
+        val verifier = NativeSignInAttempt.take()
+
+        when (val outcome = NativeSignInCore.outcome(data.toString())) {
+            is NativeSignInCore.Outcome.Ticket -> {
+                if (verifier == null) {
+                    NativeSignInNavigation.show(webView, "login", "failed")
+                } else {
+                    NativeSignInNavigation.handoff(webView, outcome.ticket, verifier)
+                }
+            }
+            is NativeSignInCore.Outcome.Failed -> NativeSignInNavigation.show(webView, outcome.screen, outcome.reason)
+            NativeSignInCore.Outcome.Cancelled -> NativeSignInNavigation.show(webView, "login", null)
+            NativeSignInCore.Outcome.Unrecognised -> Unit
+        }
     }
 
     // Tab configurations stay registered so the tab NavigatorHosts in the layout have

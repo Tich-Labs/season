@@ -29,3 +29,85 @@
 
 es:
   hello: "Hello world"
+  oauth:
+    errors:
+      authentication_failed: "La autenticación ha fallado. Inténtalo de nuevo."
+      email_required: "No se pudo obtener el correo electrónico de %{provider}. Regístrate con tu correo electrónico."
+      creation_failed: "No se pudo crear la cuenta. Inténtalo de nuevo."
+      unconfirmed: "Confirma primero tu dirección de correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada para el enlace de confirmación."
+      email_in_use: "Ya existe una cuenta con este correo electrónico. Inicia sesión con tu correo y contraseña y luego conecta este método desde Ajustes."
+    link:
+      linked: "%{provider} ya está conectado a tu cuenta."
+      already_linked: "Este método de inicio de sesión ya está conectado a tu cuenta."
+      identity_in_use: "Este método de inicio de sesión ya está conectado a otra cuenta, así que no se puede conectar aquí."
+      different_identity_linked: "Tu cuenta ya tiene otra cuenta conectada para este método. Ponte en contacto con soporte si quieres cambiarla."
+      identity_missing: "No pudimos leer los datos de inicio de sesión del proveedor. Inténtalo de nuevo."
+      reauthenticate: "Por tu seguridad, inicia sesión de nuevo antes de conectar un método de inicio de sesión."
+  policy_acceptances:
+    new:
+      title: "Términos y privacidad"
+      body: "Antes de continuar, acepta las condiciones de participación y confirma que has leído el aviso de privacidad."
+      submit: "Continuar"
+      submitting: "Espera, por favor…"
+      account_deletion: "Eliminar mi cuenta"
+      logout: "Cerrar sesión"
+      policy_changed: "Nuestras condiciones o el aviso de privacidad han cambiado. Revisa la versión actual."
+  native:
+    sign_in:
+      continue: "Continuar"
+    callback:
+      return_to_app: "Inicio de sesión completado. Vuelve a Season para continuar."
+  shared:
+    social_auth:
+      continue_with: "Continuar con %{provider}"
+    toggle_password_visibility: "Mostrar u ocultar la contraseña"
+  settings:
+    sign_in_methods:
+      title: "Métodos de inicio de sesión"
+      connect: "Conectar"
+      connected: "Conectado"
+      not_connected: "No conectado"
+      apple_relay: "Se admiten las direcciones de relé privado de Apple."
+  devise:
+    sessions:
+      new:
+        title: "Iniciar sesión"
+        fast_lane: "Usa el acceso rápido:"
+        or_email: "... o inicia sesión con tu correo"
+        submit: "Iniciar sesión"
+        forgot_password: "He olvidado mi contraseña..."
+        no_account: "Soy nuevo... ¡Regístrate!"
+        email_placeholder: "Correo electrónico..."
+        password_placeholder: "Contraseña..."
+    registrations:
+      new:
+        title: "Registrarse"
+        subtitle: "Crea una cuenta para hacer seguimiento de tu ciclo"
+        fast_lane: "Usa el acceso rápido:"
+        or_email: "... o regístrate con tu correo"
+        submit: "Crear cuenta"
+        have_account: "Ya tengo una cuenta"
+        terms_html: "Acepto las %{terms} y el %{privacy}"
+        terms_required: "Debes aceptar las condiciones de uso y la política de privacidad para continuar."
+        policy_changed: "Nuestras condiciones o el aviso de privacidad han cambiado. Revisa la versión actual."
+        email_placeholder: "Correo electrónico..."
+        password_placeholder: "Contraseña..."
+        confirm_password_placeholder: "Repite la contraseña..."
+  sessions:
+    new:
+      errors:
+        wrong_password: "Correo electrónico o contraseña incorrectos."
+        unconfirmed: "Confirma primero tu correo electrónico. Revisa tu bandeja de entrada o pide un nuevo enlace de confirmación."
+      unrecognized_email: "Vaya… no reconocemos este correo electrónico."
+      please_try_again: "Inténtalo de nuevo."
+      check_again_or_sign_up: "Revisa el correo o regístrate."
+      email_instead: "Iniciar sesión con correo electrónico"
+      unconfirmed_hint_html: "Revisa tu bandeja de entrada o %{link}."
+      resend_confirmation: "reenvía el correo de confirmación"
+  registrations:
+    new:
+      errors:
+        already_registered: "Este correo electrónico ya está registrado. Inicia sesión."
+        oops: "¡UPS!"
+      terms_link: "condiciones de uso"
+      privacy_link: "política de privacidad"

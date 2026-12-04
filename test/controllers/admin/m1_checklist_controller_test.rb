@@ -2,10 +2,10 @@ require "test_helper"
 
 class Admin::M1ChecklistControllerTest < ActionDispatch::IntegrationTest
   def setup
-    @admin = User.create!(
+    @admin = accept_current_policy!(User.create!(
       email: "m1admin@example.com", name: "M1 Admin", password: "password123", password_confirmation: "password123",
       admin: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
   end
 
   test "GET /admin/m1_checklist redirects to sign in when not authenticated" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_105705) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -188,6 +188,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_105705) do
     t.index ["user_id"], name: "index_native_devices_on_user_id"
   end
 
+  create_table "native_login_tickets", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "code_challenge", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_native_login_tickets_on_expires_at"
+    t.index ["token_digest"], name: "index_native_login_tickets_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_native_login_tickets_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
@@ -208,6 +221,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_105705) do
     t.bigint "user_id", null: false
     t.index ["user_id", "started_on"], name: "index_period_starts_on_user_id_and_started_on", unique: true
     t.index ["user_id"], name: "index_period_starts_on_user_id"
+  end
+
+  create_table "policy_acceptances", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "policy", null: false
+    t.string "version", null: false
+    t.string "language", null: false
+    t.string "content_sha256", null: false
+    t.datetime "accepted_at", null: false
+    t.string "source", null: false
+    t.bigint "source_consent_record_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_consent_record_id"], name: "index_policy_acceptances_on_source_consent_record_id"
+    t.index ["user_id", "policy", "version"], name: "index_policy_acceptances_unique_per_policy_version", unique: true
+    t.index ["user_id"], name: "index_policy_acceptances_on_user_id"
+    t.check_constraint "language::text = ANY (ARRAY['en'::character varying, 'de'::character varying]::text[])", name: "policy_acceptances_language_check"
+    t.check_constraint "policy::text = ANY (ARRAY['terms'::character varying, 'privacy'::character varying]::text[])", name: "policy_acceptances_policy_check"
+    t.check_constraint "source::text = ANY (ARRAY['email_registration'::character varying, 'policy_gate'::character varying, 'beta_ledger'::character varying]::text[])", name: "policy_acceptances_source_check"
   end
 
   create_table "push_subscriptions", force: :cascade do |t|
@@ -368,6 +400,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_105705) do
     t.string "calendar_sync_level", default: "off", null: false
     t.index ["calendar_sync_level"], name: "index_users_on_calendar_sync_level"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["apple_uid"], name: "index_users_on_apple_uid_unique", unique: true, where: "(apple_uid IS NOT NULL)"
+    t.index ["facebook_uid"], name: "index_users_on_facebook_uid_unique", unique: true, where: "(facebook_uid IS NOT NULL)"
+    t.index ["google_uid"], name: "index_users_on_google_uid_unique", unique: true, where: "(google_uid IS NOT NULL)"
     t.index ["invite_token"], name: "index_users_on_invite_token"
     t.index ["language"], name: "index_users_on_language"
     t.index ["public_id"], name: "index_users_on_public_id", unique: true
@@ -413,6 +448,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_105705) do
     t.index ["weekly_feedback_question_id"], name: "index_weekly_feedback_responses_on_weekly_feedback_question_id"
   end
 
+  add_foreign_key "native_login_tickets", "users"
+  add_foreign_key "policy_acceptances", "consent_records", column: "source_consent_record_id"
+  add_foreign_key "policy_acceptances", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "beta_testers", "users"

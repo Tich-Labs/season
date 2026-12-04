@@ -308,6 +308,15 @@ Rails.application.routes.draw do
   # (settings/consent, registrations/new, legal/terms).
   get "/terms", to: "legal#show", defaults: {type: "terms"}, as: :terms
   get "/privacy", to: "legal#show", defaults: {type: "privacy"}, as: :privacy
+  # Policy acceptance gate (Terms and Privacy). Exempt from the gate itself.
+  get "/policy/accept", to: "policy_acceptances#new", as: :policy_accept
+  # Hotwire Native login handover (ADR-001 section 4). Single-use, PKCE-bound tickets.
+  get "/native/sign_in/:provider", to: "native/sign_in#show", as: :native_sign_in,
+    constraints: {provider: /google_oauth2|facebook|apple/}
+  get "/native/callback", to: "native/callback#show", as: :native_callback
+  get "/native/transaction", to: "native/transaction#show", as: :native_transaction
+  post "/native/handoff", to: "native/handoff#create", as: :native_handoff
+  post "/policy/accept", to: "policy_acceptances#create"
 
   # Hotwire Native configuration endpoints
   get "/configurations/ios_v1", to: "configurations#ios_v1", defaults: {format: :json}
@@ -333,5 +342,13 @@ Rails.application.routes.draw do
   # quick fix for an unrelated SSL redirect loop, and was never switched back
   # once that got sorted out -- so every visit to "/" showed the Create
   # Account/Login screen even for already-logged-in users.
+  # Beta domain (app.season.vision): send the bare root to the beta signup funnel.
+  # Scoped by Host so the canonical app host keeps the normal auth-aware splash
+  # at "/". 302 (not 301) so browsers don't permanently cache the hop while the
+  # destination may still change.
+  constraints(host: "app.season.vision") do
+    get "/", to: redirect("/beta", status: 302)
+  end
+
   root "home#loader"
 end

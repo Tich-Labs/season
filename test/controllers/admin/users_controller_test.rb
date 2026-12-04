@@ -2,10 +2,10 @@ require "test_helper"
 
 class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   def setup
-    @admin = User.create!(
+    @admin = accept_current_policy!(User.create!(
       email: "usersadmin@example.com", name: "Users Admin", password: "password123", password_confirmation: "password123",
       admin: true
-    ).tap(&:confirm)
+    )).tap(&:confirm)
     @early = create_user("early@example.com", "Early Bird", Time.zone.parse("2026-09-10 12:00"))
     @late = create_user("late@example.com", "Late Comer", Time.zone.parse("2026-09-25 23:30"), secret_tester: true)
     sign_in_as(@admin)

@@ -286,11 +286,21 @@ Devise.setup do |config|
   config.omniauth :google_oauth2, ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_CLIENT_SECRET"],
     scope: "email,profile"
   config.omniauth :facebook, ENV["FACEBOOK_APP_ID"], ENV["FACEBOOK_APP_SECRET"], scope: "public_profile,email", info_fields: "email,name"
+  # APPLE_PRIVATE_KEY is normalised (quotes, escaped/CRLF newlines, flattened
+  # lines) by ApplePrivateKey. A malformed value is logged at boot without
+  # echoing key material; it is not raised, so unrelated pages keep working.
+  # app/ autoloading is not yet configured while initializers run, so load the
+  # pure-Ruby helper explicitly (Zeitwerk then sees it as already defined).
+  require_relative "../../app/services/apple_private_key"
+  apple_private_key = ApplePrivateKey.normalize(ENV["APPLE_PRIVATE_KEY"])
+  if (apple_key_error = ApplePrivateKey.configuration_error(ENV["APPLE_PRIVATE_KEY"]))
+    Rails.logger.error("[OmniAuth Apple] #{apple_key_error}")
+  end
   config.omniauth :apple, ENV["APPLE_CLIENT_ID"], "",
     scope: "email name",
     team_id: ENV["APPLE_TEAM_ID"],
     key_id: ENV["APPLE_KEY_ID"],
-    pem: ENV["APPLE_PRIVATE_KEY"]&.gsub("\\n", "\n")
+    pem: apple_private_key
 
   # ==> Warden configuration
   # Point Warden's failure app at our custom Season login page so any

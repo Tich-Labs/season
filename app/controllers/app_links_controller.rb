@@ -1,4 +1,5 @@
 class AppLinksController < ApplicationController
+  skip_policy_acceptance
   allow_unauthenticated_access
   allow_pin_bypass
 
