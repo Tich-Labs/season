@@ -103,8 +103,8 @@
                 <p class="text-brand-primary text-15 font-medium"><%= t('sessions.new.errors.wrong_password') %></p>
                 <p class="text-brand-primary text-15 font-normal"><%= t("sessions.new.please_try_again") %></p>
               <% else %>
-                <p class="text-brand-primary text-15 font-medium"><%= t("sessions.new.unrecognized_email") %></p>
-                <p class="text-brand-primary text-15 font-normal"><%= t("sessions.new.check_again_or_sign_up") %></p>
+                <%# Blank email only: an unknown email gets the same message as a wrong password. %>
+                <p class="text-brand-primary text-15 font-medium"><%= t("sessions.new.errors.email_blank") %></p>
               <% end %>
             </div>
           </div>

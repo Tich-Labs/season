@@ -52,6 +52,12 @@ de:
       hint: "Bitte alle Felder ausfüllen und zustimmen."
       errors:
         invalid: "Bitte alle Felder ausfüllen und zustimmen."
+        name_blank: "Bitte gib deinen Namen ein."
+        email_blank: "Bitte gib deine E-Mail-Adresse ein."
+        email_invalid: "Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com."
+        email_taken: "Diese E-Mail-Adresse ist bereits für die Beta registriert. Bitte verwende eine andere E-Mail-Adresse."
+        platform_blank: "Bitte wähle das Gerät aus, auf dem du testen wirst."
+        consent_required: "Bitte akzeptiere die Teilnahmebedingungen und bestätige, dass du mindestens 18 Jahre alt bist."
     confirmed:
       title: "Danke, deine Angaben sind angekommen"
       subtitle: "Alles klar — so legst du auf deinem Gerät los."
@@ -251,6 +257,7 @@ de:
         oops: "HOPPLA!"
         already_registered: "Diese E-Mail ist bereits registriert. Bitte melde dich stattdessen an."
         terms_not_accepted: "Du musst den Nutzungsbedingungen und der Datenschutzrichtlinie zustimmen, um fortzufahren."
+        save_failed: "Dein Konto konnte nicht erstellt werden. Bitte versuche es erneut."
   devise:
     registrations:
       new:
@@ -720,6 +727,7 @@ de:
         oops: "HOPPLA!"
         wrong_password: "Falsche E-Mail oder Passwort."
         wrong_email: "Falsche E-Mail oder Passwort."
+        email_blank: "Bitte gib deine E-Mail-Adresse ein."
         unconfirmed: "Bitte bestätige zuerst deine E-Mail. Schau in dein Postfach oder fordere einen neuen Bestätigungslink an."
       email: "E-Mail"
       password: "Passwort"
@@ -1248,7 +1256,7 @@ de:
     back_to_calendar: "Zurück zum Kalender"
   oauth:
     errors:
-      authentication_failed: "Authentifizierung fehlgeschlagen. Bitte versuche es erneut."
+      authentication_failed: "Die Anmeldung über diesen Anbieter wurde nicht abgeschlossen. Versuche es erneut oder melde dich mit deiner E-Mail und deinem Passwort an."
       email_required: "E-Mail von %{provider} konnte nicht abgerufen werden. Bitte melde dich mit E-Mail an."
       creation_failed: "Konto konnte nicht erstellt werden. Bitte versuche es erneut."
       unconfirmed: "Bitte bestätige zuerst deine E-Mail-Adresse, bevor du dich anmeldest. Prüfe deinen Posteingang auf den Bestätigungslink."

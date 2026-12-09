@@ -17,9 +17,16 @@ class BetaOnboarding::RegistrationForm
   attribute :terms_accepted, :string
   attribute :age_confirmed, :string
 
-  validates :name, presence: true
-  validates :email, presence: true, format: {with: URI::MailTo::EMAIL_REGEXP}
-  validates :platform, presence: true, inclusion: {in: PLATFORMS}, allow_blank: true
+  # Each message names the exact problem, so the tester knows which field to fix.
+  validates :name, presence: {message: ->(*) { I18n.t("beta_onboarding.register.errors.name_blank") }}
+  validates :email, presence: {message: ->(*) { I18n.t("beta_onboarding.register.errors.email_blank") }}
+  validates :email,
+    format: {with: URI::MailTo::EMAIL_REGEXP, message: ->(*) { I18n.t("beta_onboarding.register.errors.email_invalid") }},
+    allow_blank: true
+  validates :platform, presence: {message: ->(*) { I18n.t("beta_onboarding.register.errors.platform_blank") }}
+  validates :platform,
+    inclusion: {in: PLATFORMS, message: ->(*) { I18n.t("beta_onboarding.register.errors.platform_blank") }},
+    allow_blank: true
 
   # The UI offers "Apple iOS" / "Android" / "Web" while the column stores
   # "ios" / "android" / "web", so normalise before validating rather than
@@ -51,7 +58,8 @@ class BetaOnboarding::RegistrationForm
   private
 
   def consents_accepted
-    errors.add(:base, :terms) unless terms_accepted?
-    errors.add(:base, :age) unless age_confirmed?
+    return if terms_accepted? && age_confirmed?
+
+    errors.add(:base, I18n.t("beta_onboarding.register.errors.consent_required"))
   end
 end

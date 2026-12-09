@@ -11,7 +11,7 @@
   <% if @form&.errors&.any? %>
     <div class="beta-alert">
       <ul class="beta-alert__list">
-        <% @form.errors.full_messages.each do |message| %>
+        <% @form.errors.map(&:message).uniq.each do |message| %>
           <li><%= message %></li>
         <% end %>
       </ul>

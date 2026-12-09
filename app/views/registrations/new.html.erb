@@ -43,9 +43,18 @@
               class: "block w-full bg-brand-primary text-white text-center py-[14px] rounded-lg text-lg font-medium no-underline" %>
         </div>
       <% elsif has_errors %>
+        <div id="reg-error" role="alert" class="flex items-start gap-2 mt-[19px] text-brand-primary text-base font-normal">
+          <span class="text-5xl font-bold leading-none">!</span>
+          <ul class="flex flex-col gap-1">
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% elsif @error_type == :save_failed %>
         <div id="reg-error" role="alert" class="flex items-center gap-2 mt-[19px] text-brand-primary text-base font-normal">
           <span class="text-5xl font-bold leading-none">!</span>
-          <span><%= @user.errors.full_messages.first %></span>
+          <span><%= t('registrations.new.errors.save_failed') %></span>
         </div>
       <% elsif alert.present? %>
         <%# Failed or refused social sign-up returns here with a localised message. %>

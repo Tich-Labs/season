@@ -52,6 +52,12 @@ en:
       hint: "Please fill in all fields and accept."
       errors:
         invalid: "Please fill in all fields and accept."
+        name_blank: "Please enter your name."
+        email_blank: "Please enter your email address."
+        email_invalid: "Please enter a valid email address, for example name@example.com."
+        email_taken: "This email address is already registered for the beta. Use a different email address."
+        platform_blank: "Please choose the device you will test on."
+        consent_required: "Please accept the Terms of Participation and confirm you are at least 18 years old."
     confirmed:
       title: "Thanks, your details have been submitted"
       subtitle: "You're all set — here's how to get started on your device."
@@ -216,7 +222,7 @@ en:
       - "S"
   oauth:
     errors:
-      authentication_failed: "Authentication failed. Please try again."
+      authentication_failed: "Sign-in with this provider didn't complete. Try again, or sign in with your email and password."
       email_required: "Unable to get email from %{provider}. Please sign up with email."
       creation_failed: "Unable to create account. Please try again."
       unconfirmed: "Please confirm your email address before signing in. Check your inbox for the confirmation link."
@@ -1220,6 +1226,7 @@ en:
         oops: "OOPS!"
         already_registered: "This email is already registered. Please log in instead."
         terms_not_accepted: "You must accept the terms and privacy policy to continue."
+        save_failed: "We couldn't create your account. Please try again."
       email: "Email"
       password: "Password"
       repeat_password: "Repeat password"
@@ -1232,6 +1239,7 @@ en:
         oops: "OOPS!"
         wrong_password: "Wrong E-mail or password."
         wrong_email: "Wrong E-mail or password."
+        email_blank: "Please enter your email address."
         unconfirmed: "Please confirm your email first. Check your inbox or request a new confirmation link."
       email: "Email"
       password: "Password"

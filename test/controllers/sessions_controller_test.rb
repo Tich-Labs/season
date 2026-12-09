@@ -34,6 +34,25 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  # An unknown email and a wrong password must look identical, so the form
+  # never reveals which emails have accounts.
+  test "unknown email and wrong password show the same message" do
+    post session_path, params: {email: @alice.email, password: "wrongpassword"}
+    wrong_password = Nokogiri::HTML(response.body).at_css("#auth-error").text.squish
+
+    post session_path, params: {email: "nobody@example.com", password: "password123"}
+    unknown_email = Nokogiri::HTML(response.body).at_css("#auth-error").text.squish
+
+    assert_equal wrong_password, unknown_email
+    assert_includes unknown_email, I18n.t("sessions.new.errors.wrong_password", locale: :en)
+    assert_not_includes unknown_email, I18n.t("sessions.new.unrecognized_email", locale: :en)
+  end
+
+  test "a blank email is asked for by name" do
+    post session_path, params: {email: "", password: "password123"}
+    assert_includes Nokogiri::HTML(response.body).at_css("#auth-error").text, I18n.t("sessions.new.errors.email_blank", locale: :en)
+  end
+
   # --- Cookie expiry behavior (web and native are both persistent) ---
 
   test "POST /session from web sets permanent (20-year) user_id cookie" do

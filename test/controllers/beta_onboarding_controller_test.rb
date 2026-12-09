@@ -179,6 +179,56 @@ class BetaOnboardingControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  # ── Registration errors name the exact problem ────────────────────────────
+
+  test "an email already on the beta list is reported as taken and creates no second tester" do
+    complete_consent
+    BetaTester.create!(name: "Original", email: "taken@example.com", platform: "ios", beta_consent: true)
+
+    assert_no_difference -> { BetaTester.count } do
+      post beta_register_path(locale: @locale), params: {beta_tester: valid_registration.merge(email: "taken@example.com")}
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, I18n.t("beta_onboarding.register.errors.email_taken", locale: :en)
+  end
+
+  test "a duplicate email is matched regardless of letter case" do
+    complete_consent
+    BetaTester.create!(name: "Original", email: "taken@example.com", platform: "ios", beta_consent: true)
+
+    assert_no_difference -> { BetaTester.count } do
+      post beta_register_path(locale: @locale), params: {beta_tester: valid_registration.merge(email: "Taken@Example.com")}
+    end
+    assert_includes response.body, I18n.t("beta_onboarding.register.errors.email_taken", locale: :en)
+  end
+
+  test "two testers may share a name when their emails differ" do
+    complete_consent
+    BetaTester.create!(name: "Robin Test", email: "first@example.com", platform: "ios", beta_consent: true)
+
+    post beta_register_path(locale: @locale), params: {beta_tester: valid_registration.merge(name: "Robin Test", email: "second@example.com")}
+    assert_response :redirect
+    assert_equal 2, BetaTester.where(name: "Robin Test").count
+  end
+
+  test "a missing device is reported by name, not with the generic message" do
+    complete_consent
+    post beta_register_path(locale: @locale), params: {beta_tester: valid_registration.merge(platform: "")}
+
+    assert_response :unprocessable_entity
+    alerts = Nokogiri::HTML(response.body).css(".beta-alert li").map { |li| li.text.strip }
+    assert_includes alerts, I18n.t("beta_onboarding.register.errors.platform_blank", locale: :en)
+    assert_not_includes alerts, I18n.t("beta_onboarding.register.errors.invalid", locale: :en)
+  end
+
+  test "a missing name is reported by name" do
+    complete_consent
+    post beta_register_path(locale: @locale), params: {beta_tester: valid_registration.merge(name: "")}
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, I18n.t("beta_onboarding.register.errors.name_blank", locale: :en)
+  end
+
   test "consent session is cleared after successful registration" do
     complete_consent
     post beta_register_path(locale: @locale), params: {beta_tester: valid_registration}

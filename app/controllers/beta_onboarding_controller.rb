@@ -51,8 +51,15 @@ class BetaOnboardingController < ApplicationController
 
     unless @form.valid?
       @beta_tester = BetaTester.new(@form.to_beta_tester_attributes)
-      flash.now[:alert] = t("beta_onboarding.register.errors.invalid")
-      return render :register, status: :unprocessable_content
+      return render_register_errors
+    end
+
+    # Email is the only identity check. Names are not unique, so two testers may
+    # share one. Matching ignores letter case, as the model's uniqueness does.
+    if BetaTester.exists?(["LOWER(email) = ?", @form.email.to_s.strip.downcase])
+      @beta_tester = BetaTester.new(@form.to_beta_tester_attributes)
+      @form.errors.add(:email, I18n.t("beta_onboarding.register.errors.email_taken"))
+      return render_register_errors
     end
 
     @beta_tester = BetaTester.new(@form.to_beta_tester_attributes)
@@ -86,10 +93,16 @@ class BetaOnboardingController < ApplicationController
     session.delete(:beta_step)
 
     redirect_to beta_confirmed_path(locale: locale_param, platform: @beta_tester.platform)
-  rescue ActiveRecord::RecordInvalid
-    @form = BetaOnboarding::RegistrationForm.new(registration_params)
-    flash.now[:alert] = t("beta_onboarding.register.errors.invalid")
-    render :register, status: :unprocessable_content
+  rescue ActiveRecord::RecordInvalid => e
+    # A race past the pre-check still surfaces as the same email message.
+    @form ||= BetaOnboarding::RegistrationForm.new(registration_params)
+    @beta_tester = e.record if e.record.is_a?(BetaTester)
+    if @beta_tester&.errors&.of_kind?(:email, :taken)
+      @form.errors.add(:email, I18n.t("beta_onboarding.register.errors.email_taken"))
+    else
+      @form.errors.add(:base, I18n.t("beta_onboarding.register.errors.invalid"))
+    end
+    render_register_errors
   end
 
   def confirmed
@@ -111,6 +124,12 @@ class BetaOnboardingController < ApplicationController
 
   def registration_params
     params.expect(beta_tester: [*BetaOnboarding::RegistrationForm.param_keys])
+  end
+
+  # Re-renders the form with every field problem listed, so the tester can
+  # fix them in one pass.
+  def render_register_errors
+    render :register, status: :unprocessable_content
   end
 
   # German is the funnel default. An explicit ?locale= wins and is remembered

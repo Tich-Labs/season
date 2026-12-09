@@ -49,6 +49,9 @@ class RegistrationsController < ApplicationController
           redirect_to check_email_registration_path
         end
       else
+        # A failed save with no field error (for example, the acceptance record)
+        # must still tell the person what happened.
+        @error_type = :save_failed if @user.errors.empty?
         render :new, status: :unprocessable_content
       end
     end
