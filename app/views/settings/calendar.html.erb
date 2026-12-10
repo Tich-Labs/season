@@ -77,8 +77,8 @@
     </div>
 
     <div>
-      <%# Google Calendar — connect flow opens the direction sheet; connected
-           state persists direction changes via the sync-direction controller. %>
+      <%# Google Calendar sync temporarily disabled (not working on app). %>
+      <% if false %>
       <div data-controller="calendar-sync-sheet">
         <% if @user.google_calendar_connected? %>
           <div class="flex items-center justify-between gap-3 py-3">
@@ -121,10 +121,19 @@
         <% end %>
         <%= render "settings/calendar_sync_sheet", provider: "google" %>
       </div>
+      <% end %>
+      <div class="py-3 opacity-40 pointer-events-none">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-brand-muted text-base font-semibold"><%= t("settings.calendar.not_connected") %></span>
+            <span class="text-brand-secondary text-sm"><%= t("settings.calendar.google_calendar") %></span>
+          </div>
+          <span class="bg-brand-field rounded-full px-2.5 py-1 text-brand-primary text-xs font-semibold"><%= t("settings.edit.coming_soon") %></span>
+        </div>
+      </div>
 
-      <%# Apple Calendar — native iOS connects via EventKit (a permission
-           prompt, no password); web falls back to CalDAV with an Apple ID +
-           app-specific password because Apple offers no calendar OAuth. %>
+      <%# Apple Calendar sync temporarily disabled (not working on app). %>
+      <% if false %>
       <div data-controller="calendar-sync-sheet">
         <% if @user.icloud_connected? %>
           <div class="py-3">
@@ -189,6 +198,16 @@
         <% if ios_native? %>
           <%= render "settings/calendar_sync_sheet", provider: "apple" %>
         <% end %>
+      </div>
+      <% end %>
+      <div class="py-3 opacity-40 pointer-events-none">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-brand-muted text-base font-semibold"><%= t("settings.calendar.not_connected") %></span>
+            <span class="text-brand-secondary text-sm"><%= t("settings.calendar.icloud_sync") %></span>
+          </div>
+          <span class="bg-brand-field rounded-full px-2.5 py-1 text-brand-primary text-xs font-semibold"><%= t("settings.edit.coming_soon") %></span>
+        </div>
       </div>
 
       <%# Microsoft — grayed out, coming soon (below the supported providers) %>

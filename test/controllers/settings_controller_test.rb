@@ -144,88 +144,17 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal positions, positions.sort
   end
 
-  test "GET /settings/calendar uses the native-safe Google disconnect form in the iOS app" do
-    @alice.update!(google_access_token: "access", google_refresh_token: "refresh",
-      google_calendar_email: "user@gmail.com", calendar_sync_level: "one_way")
-
-    get calendar_settings_path, headers: {"User-Agent" => "Season Native/1.0 Hotwire Native iOS"}
-
-    doc = Nokogiri::HTML(response.body)
-    form = doc.at_css('form[action="/settings/disconnect_google_calendar_native"]')
-    assert form
-    assert_equal "false", form["data-turbo"]
-    assert_empty doc.css("form form")
-  end
-
-  test "GET /settings/calendar keeps connect buttons usable when native Stimulus events are lost" do
-    get calendar_settings_path, headers: {"User-Agent" => "Season Native/1.0 Hotwire Native iOS"}
-
-    doc = Nokogiri::HTML(response.body)
-    buttons = doc.css('button[data-action="click->calendar-sync-sheet#open"]')
-
-    assert_equal 2, buttons.size
-    buttons.each do |button|
-      assert_includes button["onclick"].to_s, "style.display='flex'"
-    end
-  end
-
-  test "GET /settings/calendar keeps the iCloud connect form outside the preferences form" do
+  test "GET /settings/calendar shows calendar sync as coming soon" do
     get calendar_settings_path
     assert_response :success
 
     doc = Nokogiri::HTML(response.body)
-
-    assert doc.at_css('form[action="/settings/connect_icloud_calendar"]')
-    assert_empty doc.css("form form")
-  end
-
-  test "GET /settings/calendar keeps Google sync forms outside the preferences form" do
-    @alice.update!(google_access_token: "access", google_refresh_token: "refresh",
-      google_calendar_email: "user@gmail.com", calendar_sync_level: "one_way")
-
-    get calendar_settings_path
-
-    doc = Nokogiri::HTML(response.body)
-
-    assert doc.at_css('form[action="/settings/disconnect_google_calendar"]')
-    assert doc.at_css('form[action="/settings/sync_google_calendar"]')
-    assert_empty doc.css("form form")
-  end
-
-  test "GET /settings/calendar does not invite password manager autofill on iCloud fields" do
-    get calendar_settings_path
-    assert_response :success
-
-    doc = Nokogiri::HTML(response.body)
-    email = doc.at_css('input[name="icloud_email"]')
-    password = doc.at_css('input[name="icloud_app_password"]')
-
-    assert_equal "off", email["autocomplete"]
-    assert_equal "new-password", password["autocomplete"]
-    assert_equal "true", email["data-lpignore"]
-    assert_equal "true", password["data-1p-ignore"]
-  end
-
-  test "GET /settings/calendar shows sync direction options when Google is connected" do
-    @alice.update!(google_access_token: "access", google_refresh_token: "refresh",
-      google_calendar_email: "user@gmail.com", calendar_sync_level: "two_way")
-
-    get calendar_settings_path
-
-    assert_response :success
-    assert_includes response.body, ERB::Util.html_escape(I18n.t("settings.calendar.sync_direction"))
-    assert_includes response.body, ERB::Util.html_escape(I18n.t("settings.calendar.two_way_sync"))
-    assert_includes response.body, "user@gmail.com"
-    assert_match(/data-calendar-sync-direction-target="option"/, response.body)
-  end
-
-  test "GET /settings/calendar renders the choose-direction sheet for Connect" do
-    get calendar_settings_path
-
-    assert_response :success
-    assert_includes response.body, ERB::Util.html_escape(I18n.t("settings.calendar.sync_sheet_title"))
-    assert_includes response.body, ERB::Util.html_escape(I18n.t("settings.calendar.connect_with_google"))
-    assert_match(/data-action="click->calendar-sync-sheet#open"/, response.body)
+    assert_includes response.body, ERB::Util.html_escape(I18n.t("settings.edit.coming_soon"))
+    assert_empty doc.css('form[action="/settings/connect_icloud_calendar"]')
+    assert_empty doc.css('form[action="/settings/disconnect_google_calendar"]')
+    assert_empty doc.css('form[action="/settings/disconnect_google_calendar_native"]')
+    assert_empty doc.css('form[action="/settings/sync_google_calendar"]')
+    assert_empty doc.css('button[data-action="click->calendar-sync-sheet#open"]')
   end
 
   test "PATCH /settings/update_google_calendar_sync persists the chosen direction" do
