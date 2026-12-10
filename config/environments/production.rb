@@ -75,6 +75,7 @@ Rails.application.configure do
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = [
     ENV.fetch("APP_HOST", "app.season.vision"),
+    "app.season.vision",
     "seasonv2.onrender.com",
     /\.onrender\.com\z/
   ]

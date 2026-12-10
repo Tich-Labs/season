@@ -46,7 +46,7 @@ services:
       - key: SUPPORT_EMAIL
         value: info@season.vision
       - key: APP_HOST
-        value: seasonv2.onrender.com
+        value: app.season.vision
       - key: SENTRY_DSN
         sync: false
       - key: VAPID_PUBLIC_KEY
@@ -60,7 +60,7 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_CALENDAR_REDIRECT_URI
-        value: https://seasonv2.onrender.com/settings/google_calendar_callback
+        value: https://app.season.vision/settings/google_calendar_callback
       - key: FACEBOOK_APP_ID
         sync: false
       - key: FACEBOOK_APP_SECRET
