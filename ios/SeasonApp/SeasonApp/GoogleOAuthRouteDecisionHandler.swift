@@ -1,6 +1,7 @@
 import AuthenticationServices
 import HotwireNative
 import UIKit
+import WebKit
 
 final class GoogleOAuthRouteDecisionHandler: RouteDecisionHandler {
     let name = "google-calendar-oauth"
@@ -97,12 +98,27 @@ final class GoogleOAuthRouteDecisionHandler: RouteDecisionHandler {
         )!
         components.queryItems = [URLQueryItem(name: "direction", value: direction ?? "one_way")]
 
-        let (data, response) = try await URLSession.shared.data(from: components.url!)
+        var request = URLRequest(url: components.url!)
+        let cookies = await allCookies()
+        let matching = cookies.filter { cookie in
+            guard let host = components.url?.host else { return false }
+            return host == cookie.domain || host.hasSuffix("." + cookie.domain) || ("." + host) == cookie.domain
+        }
+        HTTPCookie.requestHeaderFields(with: matching).forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw AuthError.requestFailed
         }
 
         return try JSONDecoder().decode(AuthorizationURLResponse.self, from: data).authURL
+    }
+
+    private func allCookies() async -> [HTTPCookie] {
+        await withCheckedContinuation { continuation in
+            WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in
+                continuation.resume(returning: cookies)
+            }
+        }
     }
 
     private func submit(code: String, state: String) async throws -> NativeCallbackResponse {

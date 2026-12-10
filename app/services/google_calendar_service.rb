@@ -23,6 +23,9 @@ class GoogleCalendarService
   rescue *GOOGLE_AUTHORIZATION_ERRORS => e
     handle_authorization_error(e)
     nil
+  rescue Google::Apis::ClientError => e
+    Rails.logger.warn("[GoogleCalendarService] list_events failed for user #{@user.id}: #{e.status_code} #{e.message}")
+    nil
   end
 
   def create_event(summary:, start_time:, end_time:, description: nil, location: nil)
@@ -45,6 +48,9 @@ class GoogleCalendarService
     service.insert_event("primary", event)
   rescue *GOOGLE_AUTHORIZATION_ERRORS => e
     handle_authorization_error(e)
+    nil
+  rescue Google::Apis::ClientError => e
+    Rails.logger.warn("[GoogleCalendarService] create_event failed: #{e.class}: #{e.message}")
     nil
   end
 
