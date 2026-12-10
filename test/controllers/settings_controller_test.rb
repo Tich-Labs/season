@@ -396,7 +396,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "accounts.google.com", uri.host
     assert_equal "/o/oauth2/v2/auth", uri.path
     assert_equal "season-client-id", query["client_id"]
-    assert_equal "https://seasonv2.onrender.com/settings/google_calendar_callback", query["redirect_uri"]
+    assert_equal "https://app.season.vision/settings/google_calendar_callback", query["redirect_uri"]
     assert_equal "https://www.googleapis.com/auth/calendar", query["scope"]
     assert_equal "offline", query["access_type"]
     assert_equal "consent", query["prompt"]
@@ -416,7 +416,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     uri = URI(response.location)
     query = Rack::Utils.parse_query(uri.query)
-    assert_equal "https://seasonv2.onrender.com/settings/google_calendar_callback", query["redirect_uri"]
+    assert_equal "https://app.season.vision/settings/google_calendar_callback", query["redirect_uri"]
   end
 
   test "GET /settings/connect_google_calendar ignores a localhost redirect_uri override in production" do
@@ -432,7 +432,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     end
 
     query = Rack::Utils.parse_query(URI(response.location).query)
-    assert_equal "https://seasonv2.onrender.com/settings/google_calendar_callback", query["redirect_uri"]
+    assert_equal "https://app.season.vision/settings/google_calendar_callback", query["redirect_uri"]
   end
 
   test "GET /settings/connect_google_calendar fails gracefully without OAuth credentials" do
@@ -461,7 +461,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     query = Rack::Utils.parse_query(uri.query)
     assert_equal "accounts.google.com", uri.host
     assert_equal "season-client-id", query["client_id"]
-    assert_equal "https://seasonv2.onrender.com/settings/google_calendar_callback", query["redirect_uri"]
+    assert_equal "https://app.season.vision/settings/google_calendar_callback", query["redirect_uri"]
     assert query["state"].present?
   end
 

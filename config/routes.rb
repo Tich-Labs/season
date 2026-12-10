@@ -349,6 +349,9 @@ Rails.application.routes.draw do
   constraints(host: "app.season.vision") do
     get "/", to: redirect("/beta", status: 302)
   end
+  constraints(host: "seasonv2.onrender.com") do
+    get "/", to: redirect("https://app.season.vision/", status: 302)
+  end
 
   root "home#loader"
 end

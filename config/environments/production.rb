@@ -56,7 +56,7 @@ Rails.application.configure do
 
   # Configure email delivery via Resend
   config.action_mailer.delivery_method = :resend
-  config.action_mailer.default_url_options = {host: ENV.fetch("APP_HOST", "seasonv2.onrender.com")}
+  config.action_mailer.default_url_options = {host: ENV.fetch("APP_HOST", "app.season.vision")}
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
@@ -74,8 +74,8 @@ Rails.application.configure do
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = [
-    ENV.fetch("APP_HOST", "seasonv2.onrender.com"),
-    "app.season.vision",
+    ENV.fetch("APP_HOST", "app.season.vision"),
+    "seasonv2.onrender.com",
     /\.onrender\.com\z/
   ]
 

@@ -551,7 +551,7 @@ class SettingsController < ApplicationController
   # generate different request.base_url values, but Google only accepts the
   # redirect URI registered in the Cloud console.
   def google_calendar_callback_url
-    canonical = "https://seasonv2.onrender.com/settings/google_calendar_callback"
+    canonical = "https://app.season.vision/settings/google_calendar_callback"
     return canonical if Rails.env.production?
 
     ENV["GOOGLE_CALENDAR_REDIRECT_URI"].presence || canonical

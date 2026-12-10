@@ -34,7 +34,7 @@ final class GoogleOAuthRouteDecisionHandler: RouteDecisionHandler {
         do {
             let authorizationURL = try await fetchAuthorizationURL(direction: direction)
             let callback = ASWebAuthenticationSession.Callback.https(
-                host: "seasonv2.onrender.com",
+                host: "app.season.vision",
                 path: "/settings/google_calendar_callback"
             )
             let session = ASWebAuthenticationSession(url: authorizationURL, callback: callback) {
