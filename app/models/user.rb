@@ -7,6 +7,7 @@ class User < ApplicationRecord
   CALENDAR_SYNC_LEVELS = %w[off one_way export two_way].freeze
   CALENDAR_SYNC_DIRECTIONS = %w[one_way two_way].freeze
   validates :calendar_sync_level, inclusion: {in: CALENDAR_SYNC_LEVELS}
+  validates :icloud_calendar_sync_level, inclusion: {in: CALENDAR_SYNC_LEVELS}
 
   validates :name, presence: true, if: :onboarding_completed?
 
@@ -186,11 +187,23 @@ class User < ApplicationRecord
     google_access_token.present? && google_refresh_token.present?
   end
 
+  def visible_calendar_events
+    scope = calendar_events.none
+    scope = scope.or(calendar_events.from_season) if show_appointments?
+    scope = scope.or(calendar_events.from_google) if google_calendar_connected? && show_google_appointments?
+    scope = scope.or(calendar_events.where.not(icloud_event_id: nil)) if icloud_connected? && show_icloud_appointments?
+    scope
+  end
+
   # One-way sync (import only) never pushes Season events back to Google.
   # `export` is kept for users on that legacy level; new connections only
   # ever choose one_way or two_way.
   def google_calendar_push_allowed?
     google_calendar_connected? && %w[export two_way].include?(calendar_sync_level)
+  end
+
+  def icloud_calendar_push_allowed?
+    icloud_connected? && %w[export two_way].include?(icloud_calendar_sync_level)
   end
 
   # Remove Google copies created by Season (source: season with google_event_id)

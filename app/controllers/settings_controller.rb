@@ -36,19 +36,20 @@ class SettingsController < ApplicationController
 
   def update_calendar
     @user = current_user
-    preferences = {
-      show_appointments: params[:show_appointments] == "1",
-      show_tracked_days: params[:show_tracked_days] == "1",
-      show_moonphases: params[:show_moonphases] == "1",
-      show_week_numbers: params[:show_week_numbers] == "1",
-      show_cycle_day_on_band: params[:show_cycle_day_on_band] == "1",
-      show_phases: params[:show_phases] == "1",
-      show_prediction: params[:show_prediction] == "1",
-      show_forecast: params[:show_forecast] == "1",
-      show_superpowers: params[:show_superpowers] == "1",
-      week_start_day: params[:week_start_day] || "monday",
-      hide_past_events: params[:hide_past_events] == "1"
-    }
+    preferences = {}
+    preferences[:show_appointments] = params[:show_appointments] == "1" if params.key?(:show_appointments)
+    preferences[:show_google_appointments] = params[:show_google_appointments] == "1" if params.key?(:show_google_appointments)
+    preferences[:show_icloud_appointments] = params[:show_icloud_appointments] == "1" if params.key?(:show_icloud_appointments)
+    preferences[:show_tracked_days] = params[:show_tracked_days] == "1" if params.key?(:show_tracked_days)
+    preferences[:show_moonphases] = params[:show_moonphases] == "1" if params.key?(:show_moonphases)
+    preferences[:show_week_numbers] = params[:show_week_numbers] == "1" if params.key?(:show_week_numbers)
+    preferences[:show_cycle_day_on_band] = params[:show_cycle_day_on_band] == "1" if params.key?(:show_cycle_day_on_band)
+    preferences[:show_phases] = params[:show_phases] == "1" if params.key?(:show_phases)
+    preferences[:show_prediction] = params[:show_prediction] == "1" if params.key?(:show_prediction)
+    preferences[:show_forecast] = params[:show_forecast] == "1" if params.key?(:show_forecast)
+    preferences[:show_superpowers] = params[:show_superpowers] == "1" if params.key?(:show_superpowers)
+    preferences[:week_start_day] = params[:week_start_day] || "monday" if params.key?(:week_start_day)
+    preferences[:hide_past_events] = params[:hide_past_events] == "1" if params.key?(:hide_past_events)
     if @user.update(preferences)
       redirect_to calendar_settings_path, notice: t("settings.calendar.saved", default: "Calendar preferences saved")
     else
@@ -162,27 +163,45 @@ class SettingsController < ApplicationController
     head :ok
   end
 
+  def update_icloud_calendar_sync
+    direction = params[:direction].presence_in(User::CALENDAR_SYNC_DIRECTIONS)
+    if !current_user.icloud_connected? || direction.nil?
+      head :unprocessable_content
+      return
+    end
+
+    previous = current_user.icloud_calendar_sync_level
+    current_user.update!(icloud_calendar_sync_level: direction)
+
+    enqueue_icloud_backfill if direction == "two_way" && previous != "two_way"
+
+    head :ok
+  end
+
   # No OAuth exists for iCloud Calendar -- this is a plain form submit
   # (Apple ID email + an app-specific password the user generates
   # themselves at appleid.apple.com), not a redirect dance like Google's.
   # Verify the credentials actually work before saving them, so a typo'd
   # password fails loudly here instead of silently on the first sync.
   def connect_icloud_calendar
+    direction = params[:direction].presence_in(User::CALENDAR_SYNC_DIRECTIONS) || "one_way"
     IcloudCalendarService.verify_credentials!(params[:icloud_email], params[:icloud_app_password])
-    current_user.update!(icloud_email: params[:icloud_email], icloud_app_password: params[:icloud_app_password])
-    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_connected", default: "iCloud Calendar connected")
+    current_user.update!(
+      icloud_email: params[:icloud_email],
+      icloud_app_password: params[:icloud_app_password],
+      icloud_calendar_sync_level: direction
+    )
+    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_connected", default: "Apple Calendar connected")
   rescue IcloudCalendarService::AuthenticationError
     redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Connection failed — check your Apple ID and app-specific password")
   end
 
   def disconnect_icloud_calendar
-    current_user.update!(icloud_email: nil, icloud_app_password: nil)
-    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_disconnected", default: "iCloud Calendar disconnected")
+    current_user.update!(icloud_email: nil, icloud_app_password: nil, icloud_calendar_sync_level: "off")
+    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_disconnected", default: "Apple Calendar disconnected")
   end
 
-  # Pull-only, matching the "bring events in, don't push anything out"
-  # default we want for every provider -- there's no push half to build
-  # here (see team discussion on sync direction).
+  # Import from Apple Calendar (and backfill Season -> Apple when two-way).
   def sync_icloud_calendar
     service = IcloudCalendarService.new(current_user)
     events = service.list_events(time_min: 3.months.ago, time_max: 3.months.from_now)
@@ -195,6 +214,7 @@ class SettingsController < ApplicationController
       CalendarEvent.create!(
         user: current_user,
         icloud_event_id: event.uid,
+        source: "icloud",
         title: event.summary.presence || t("calendar.appointments.untitled"),
         date: event.starts_at.to_date,
         start_time: event.starts_at.strftime("%H:%M"),
@@ -205,7 +225,9 @@ class SettingsController < ApplicationController
       imported += 1
     end
 
-    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_synced", count: imported, default: "Synced #{imported} events from iCloud Calendar")
+    enqueue_icloud_backfill if current_user.icloud_calendar_push_allowed?
+
+    redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_synced", count: imported, default: "Synced #{imported} events from Apple Calendar")
   end
 
   KEY_TO_REMINDER = {
@@ -454,6 +476,12 @@ class SettingsController < ApplicationController
   def enqueue_google_backfill(user = current_user)
     user.calendar_events.from_season.where(google_event_id: nil).find_each do |event|
       GoogleCalendarPushJob.perform_later("create", user_id: user.id, calendar_event_id: event.id)
+    end
+  end
+
+  def enqueue_icloud_backfill(user = current_user)
+    user.calendar_events.from_season.where(icloud_event_id: nil).find_each do |event|
+      IcloudCalendarPushJob.perform_later("create", user_id: user.id, calendar_event_id: event.id)
     end
   end
 

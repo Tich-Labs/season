@@ -129,13 +129,13 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "GET /settings/calendar orders Google, Apple iCloud, then Microsoft Outlook" do
+  test "GET /settings/calendar orders Google, Apple Calendar, then Microsoft Outlook" do
     get calendar_settings_path
     assert_response :success
 
     labels = [
       I18n.t("settings.calendar.google_calendar"),
-      I18n.t("settings.calendar.icloud_sync"),
+      I18n.t("settings.calendar.apple_calendar", default: "Apple Calendar"),
       I18n.t("settings.calendar.microsoft_sync")
     ]
     positions = labels.map { |label| response.body.index(ERB::Util.html_escape(label)) }

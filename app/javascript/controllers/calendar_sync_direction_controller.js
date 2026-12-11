@@ -2,7 +2,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['option', 'connectLink']
+  static targets = ['option', 'connectLink', 'directionInput']
   static values = { saveUrl: String }
 
   connect () {
@@ -51,6 +51,8 @@ export default class extends Controller {
       url.searchParams.set('direction', selected)
       link.href = url.toString()
     })
+
+    if (this.hasDirectionInputTarget) this.directionInputTarget.value = selected
   }
 
   async #persist (direction) {

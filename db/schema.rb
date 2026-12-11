@@ -397,7 +397,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
     t.string "icloud_email"
     t.string "icloud_app_password"
     t.boolean "secret_tester", default: false, null: false
+    t.boolean "show_google_appointments", default: true, null: false
+    t.boolean "show_icloud_appointments", default: true, null: false
     t.string "calendar_sync_level", default: "off", null: false
+    t.string "icloud_calendar_sync_level", default: "off", null: false
     t.index ["calendar_sync_level"], name: "index_users_on_calendar_sync_level"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["apple_uid"], name: "index_users_on_apple_uid_unique", unique: true, where: "(apple_uid IS NOT NULL)"

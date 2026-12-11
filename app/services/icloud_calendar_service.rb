@@ -53,6 +53,40 @@ class IcloudCalendarService
     nil
   end
 
+  def create_event(summary:, start_time:, end_time:, description: nil, location: nil)
+    return nil unless @user.icloud_connected?
+    calendar_url = discover_calendar_urls.first
+    return nil if calendar_url.blank?
+
+    uid = SecureRandom.uuid
+    put_event(calendar_url, uid, build_ics(uid:, summary:, start_time:, end_time:, description:, location:))
+    uid
+  end
+
+  def update_event(event_id, summary:, start_time:, end_time:, description: nil, location: nil)
+    return nil unless @user.icloud_connected? && event_id.present?
+    calendar_url = discover_calendar_urls.first
+    return nil if calendar_url.blank?
+
+    put_event(calendar_url, event_id, build_ics(uid: event_id, summary:, start_time:, end_time:, description:, location:))
+    event_id
+  end
+
+  def delete_event(event_id)
+    return false unless @user.icloud_connected? && event_id.present?
+    calendar_url = discover_calendar_urls.first
+    return false if calendar_url.blank?
+
+    uri = URI(event_url(calendar_url, event_id))
+    req = Net::HTTP::Delete.new(uri)
+    req.basic_auth(@user.icloud_email, @user.icloud_app_password)
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+    response.is_a?(Net::HTTPSuccess) || response.is_a?(Net::HTTPNotFound)
+  rescue => e
+    Rails.logger.warn("[IcloudCalendarService] delete_event failed: #{e.class}: #{e.message}")
+    false
+  end
+
   # Public so .verify_credentials! can drive the same discovery chain
   # without needing a real event query.
   def discover_calendar_urls
@@ -179,5 +213,37 @@ class IcloudCalendarService
   def absolute_url(href)
     return href if href.start_with?("http")
     URI.join(BASE_URL, href).to_s
+  end
+
+  def build_ics(uid:, summary:, start_time:, end_time:, description:, location:)
+    calendar = Icalendar::Calendar.new
+    calendar.event do |e|
+      e.uid = uid
+      e.summary = summary
+      e.description = description if description.present?
+      e.location = location if location.present?
+      e.dtstart = to_ical_time(start_time)
+      e.dtend = to_ical_time(end_time)
+    end
+    calendar.to_ical
+  end
+
+  def to_ical_time(time)
+    Icalendar::Values::DateTime.new(time.respond_to?(:utc) ? time.utc : time)
+  end
+
+  def put_event(calendar_url, uid, ics_body)
+    uri = URI(event_url(calendar_url, uid))
+    req = Net::HTTP::Put.new(uri)
+    req.basic_auth(@user.icloud_email, @user.icloud_app_password)
+    req["Content-Type"] = "text/calendar; charset=utf-8"
+    req.body = ics_body
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+    raise "iCloud CalDAV PUT failed: #{response.code} #{response.message}" unless response.is_a?(Net::HTTPSuccess)
+  end
+
+  def event_url(calendar_url, uid)
+    base = calendar_url.end_with?("/") ? calendar_url : "#{calendar_url}/"
+    URI.join(base, "#{CGI.escape(uid)}.ics").to_s
   end
 end

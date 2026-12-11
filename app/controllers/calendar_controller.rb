@@ -26,14 +26,10 @@ class CalendarController < ApplicationController
 
     month_range = Date.new(@year, @month, 1)..Date.new(@year, @month, -1)
 
-    @events_by_date = if @show_appointments
-      events = current_user.calendar_events
-        .where("date <= ? AND COALESCE(end_date, date) >= ?", month_range.end, month_range.begin)
-        .order(:date, :start_time)
-      build_events_by_date(events, month_range)
-    else
-      {}
-    end
+    events = current_user.visible_calendar_events
+      .where("date <= ? AND COALESCE(end_date, date) >= ?", month_range.end, month_range.begin)
+      .order(:date, :start_time)
+    @events_by_date = build_events_by_date(events, month_range)
 
     if current_user.last_period_start
       calculator = CycleCalculatorService.new(current_user)
@@ -62,15 +58,11 @@ class CalendarController < ApplicationController
     @next_week = @week_start + 1.week
 
     # Get events for this week
-    @events_by_date = if @show_appointments
-      week_range = @week_start..@week_end
-      events = current_user.calendar_events
-        .where("date <= ? AND COALESCE(end_date, date) >= ?", week_range.end, week_range.begin)
-        .order(:date, :start_time)
-      build_events_by_date(events, week_range)
-    else
-      {}
-    end
+    week_range = @week_start..@week_end
+    events = current_user.visible_calendar_events
+      .where("date <= ? AND COALESCE(end_date, date) >= ?", week_range.end, week_range.begin)
+      .order(:date, :start_time)
+    @events_by_date = build_events_by_date(events, week_range)
 
     # Cycle data for the week
     if current_user.last_period_start
@@ -122,14 +114,10 @@ class CalendarController < ApplicationController
     end
 
     # Events — keyed by date, covers adjacent months, expanded for multi-day
-    @events_by_date = if @show_appointments
-      events = current_user.calendar_events
-        .where("date <= ? AND COALESCE(end_date, date) >= ?", full_end, full_start)
-        .order(:date, :start_time)
-      build_events_by_date(events, full_start..full_end)
-    else
-      {}
-    end
+    events = current_user.visible_calendar_events
+      .where("date <= ? AND COALESCE(end_date, date) >= ?", full_end, full_start)
+      .order(:date, :start_time)
+    @events_by_date = build_events_by_date(events, full_start..full_end)
 
     # Tracked days — Set for O(1) lookup, covers adjacent months.
     # Hidden entirely when the user disables "Tracked Days" in Settings > Calendar.

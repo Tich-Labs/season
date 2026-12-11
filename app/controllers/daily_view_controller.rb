@@ -19,7 +19,7 @@ class DailyViewController < ApplicationController
       @content = nil
     end
 
-    @events = current_user.calendar_events.where(date: @date).order(:start_time)
+    @events = current_user.visible_calendar_events.where(date: @date).order(:start_time)
     @symptom_log = current_user.symptom_logs.find_by(date: @date)
 
     @week_dates = (0..6).map { |i| @date.beginning_of_week(:monday) + i.days }

@@ -149,6 +149,7 @@ Rails.application.routes.draw do
     patch :update_password, on: :collection
     patch :update_calendar, on: :collection
     patch :update_google_calendar_sync, on: :collection
+    patch :update_icloud_calendar_sync, on: :collection
     patch :update_notifications, on: :collection
     patch :save_morning_reminder, on: :collection
     patch :save_period_reminder, on: :collection
