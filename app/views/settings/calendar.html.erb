@@ -133,31 +133,28 @@
       <%# Apple Calendar connects through the iCloud CalDAV form. %>
       <div data-controller="calendar-sync-sheet">
         <% if @user.icloud_connected? %>
-          <div class="py-3">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex flex-col gap-0.5">
-                <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
-                <span class="text-brand-secondary text-sm"><%= @user.icloud_email %> · <%= t("settings.calendar.apple_calendar", default: "Apple Calendar") %></span>
-              </div>
-              <div class="flex items-center gap-2">
-                <%= button_to sync_icloud_calendar_settings_path, method: :post,
-                      class: "min-h-11 px-2 rounded-xl border-0 bg-transparent text-brand-primary text-base font-semibold" do %>
-                  <%= t("settings.calendar.sync_now") %>
-                <% end %>
-                <%= button_to disconnect_icloud_calendar_settings_path, method: :post,
-                      class: "min-h-11 px-2 rounded-xl border-0 bg-transparent text-brand-primary text-base font-semibold" do %>
-                  <%= t("settings.calendar.disconnect") %>
-                <% end %>
-              </div>
+          <div class="flex items-center justify-between gap-3 py-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
+              <span class="text-brand-secondary text-sm"><%= t("settings.calendar.apple_calendar", default: "Apple Calendar") %></span>
             </div>
-            <div class="pt-1"
-                 data-controller="calendar-sync-direction"
-                 data-selected="<%= @user.icloud_calendar_sync_level == "two_way" ? "two_way" : "one_way" %>"
-                 data-calendar-sync-direction-save-url="<%= update_icloud_calendar_sync_settings_path %>">
-              <div class="text-sm font-semibold text-brand-dark mb-3"><%= t("settings.calendar.sync_direction") %></div>
-              <%= render "settings/sync_direction_options", provider: "apple", selected: (@user.icloud_calendar_sync_level == "two_way" ? "two_way" : "one_way") %>
-              <p class="text-xs text-brand-secondary mt-3"><%= t("settings.calendar.sync_direction_hint") %></p>
-            </div>
+            <%= button_to disconnect_icloud_calendar_settings_path,
+                  method: :post,
+                  class: "min-h-12 px-5 rounded-xl border-2 border-brand-primary bg-white text-brand-primary text-base font-semibold" do %>
+              <%= t("settings.calendar.disconnect") %>
+            <% end %>
+          </div>
+          <div class="pt-1"
+               data-controller="calendar-sync-direction"
+               data-selected="<%= @user.icloud_calendar_sync_level == "two_way" ? "two_way" : "one_way" %>"
+               data-calendar-sync-direction-save-url="<%= update_icloud_calendar_sync_settings_path %>">
+            <div class="text-sm font-semibold text-brand-dark mb-3"><%= t("settings.calendar.sync_direction") %></div>
+            <%= render "settings/sync_direction_options", provider: "apple", selected: (@user.icloud_calendar_sync_level == "two_way" ? "two_way" : "one_way") %>
+            <p class="text-xs text-brand-secondary mt-3"><%= t("settings.calendar.sync_direction_hint") %></p>
+            <%= button_to sync_icloud_calendar_settings_path, method: :post,
+                  class: "mt-2 min-h-11 px-2 rounded-xl border-0 bg-transparent text-brand-primary text-base font-semibold" do %>
+              <%= t("settings.calendar.sync_now") %>
+            <% end %>
             <%= form_with url: update_calendar_settings_path, method: :patch, local: true, data: { controller: "calendar-toggle" }, class: "mt-2" do %>
               <div class="flex items-center justify-between gap-3 py-2">
                 <span class="text-brand-muted text-sm font-medium"><%= t("settings.calendar.show_apple_appointments", default: "Show Apple Calendar appointments") %></span>

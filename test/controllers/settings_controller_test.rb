@@ -181,6 +181,21 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_empty doc.css("form form")
   end
 
+  test "GET /settings/calendar places Apple sync controls in the connected layout without showing the account email" do
+    @alice.update!(icloud_email: "calendar-test@example.com", icloud_app_password: "test-app-password",
+      icloud_calendar_sync_level: "one_way")
+
+    get calendar_settings_path
+    assert_response :success
+
+    doc = Nokogiri::HTML(response.body)
+    disconnect = doc.at_css('form[action="/settings/disconnect_icloud_calendar"]')
+    direction = disconnect.parent.next_element
+    assert_equal "calendar-sync-direction", direction["data-controller"]
+    assert direction.at_css('form[action="/settings/sync_icloud_calendar"] + form input[name="show_icloud_appointments"]')
+    assert_not_includes response.body, "calendar-test@example.com"
+  end
+
   test "GET /settings/calendar keeps Google sync forms outside the preferences form" do
     @alice.update!(google_access_token: "access", google_refresh_token: "refresh",
       google_calendar_email: "user@gmail.com", calendar_sync_level: "one_way")
