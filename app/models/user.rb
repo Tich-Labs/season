@@ -260,6 +260,24 @@ class User < ApplicationRecord
     icloud_email.present? && icloud_app_password.present?
   end
 
+  # Remove iCloud copies created by Season (source: season with icloud_event_id)
+  # on disconnect/account deletion, mirroring delete_google_copies_created_by_season!.
+  def delete_icloud_copies_created_by_season!
+    return true unless icloud_connected?
+    service = IcloudCalendarService.new(self)
+    calendar_events.from_season.where.not(icloud_event_id: nil).find_each do |ev|
+      service.delete_event(ev.icloud_event_id)
+    rescue => e
+      Rails.logger.warn("[IcloudCalendar] delete season copy failed for event #{ev.id}: #{e.class}: #{e.message}")
+    ensure
+      ev.update(icloud_event_id: nil)
+    end
+    true
+  rescue => e
+    Rails.logger.warn("[IcloudCalendar] delete_icloud_copies_created_by_season! failed for user #{id}: #{e.message}")
+    false
+  end
+
   def set_pin(raw)
     self.pin_digest = BCrypt::Password.create(raw)
     save!

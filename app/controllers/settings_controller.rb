@@ -195,7 +195,7 @@ class SettingsController < ApplicationController
       icloud_calendar_sync_level: direction
     )
     stage = "initial import"
-    events = fetch_icloud_events if direction == "one_way"
+    events = fetch_icloud_events
     current_user.transaction do
       current_user.save!
       import_icloud_events(events) if events
@@ -207,6 +207,7 @@ class SettingsController < ApplicationController
   end
 
   def disconnect_icloud_calendar
+    current_user.delete_icloud_copies_created_by_season!
     current_user.update!(icloud_email: nil, icloud_app_password: nil, icloud_calendar_sync_level: "off")
     redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_disconnected", default: "Apple Calendar disconnected")
   end
@@ -481,17 +482,29 @@ class SettingsController < ApplicationController
     imported = 0
     events.each do |event|
       next if event.starts_at.nil?
-      next if event.uid.blank? || current_user.calendar_events.exists?(icloud_event_id: event.uid)
+      next if event.uid.blank?
 
-      current_user.calendar_events.create!(
-        icloud_event_id: event.uid,
-        source: "icloud",
+      existing = current_user.calendar_events.find_by(icloud_event_id: event.uid)
+      attrs = {
         title: event.summary.presence || t("calendar.appointments.untitled"),
         date: event.starts_at.to_date,
         start_time: event.starts_at.strftime("%H:%M"),
-        end_time: event.ends_at&.strftime("%H:%M"),
-        notes: event.description,
-        location: event.location
+        end_time: event.ends_at&.strftime("%H:%M")
+      }
+
+      if existing
+        next unless existing.from_icloud?
+        existing.update!(attrs)
+        next
+      end
+
+      current_user.calendar_events.create!(
+        attrs.merge(
+          icloud_event_id: event.uid,
+          source: "icloud",
+          notes: event.description,
+          location: event.location
+        )
       )
       imported += 1
     end

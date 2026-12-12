@@ -28,6 +28,20 @@ RSpec.describe "Settings iCloud Calendar", type: :request do
       expect(user.calendar_events.from_icloud.pluck(:icloud_event_id)).to eq([event.uid])
     end
 
+    it "imports iCloud events on connect in two-way mode" do
+      event = IcloudCalendarService::Event.new(uid: "two-way-event", summary: "Two way", starts_at: 1.day.from_now)
+      service = instance_double(IcloudCalendarService, list_events: [event])
+      allow(IcloudCalendarService).to receive_messages(verify_credentials!: true, new: service)
+
+      post connect_icloud_calendar_settings_path, params: {
+        icloud_email: "me@icloud.com", icloud_app_password: "abcd-efgh-ijkl-mnop", direction: "two_way"
+      }
+
+      expect(response).to redirect_to(calendar_settings_path)
+      expect(user.reload.icloud_calendar_sync_level).to eq("two_way")
+      expect(user.calendar_events.from_icloud.pluck(:icloud_event_id)).to eq([event.uid])
+    end
+
     it "does not save anything and shows an alert when verification fails" do
       allow(IcloudCalendarService).to receive(:verify_credentials!).and_raise(IcloudCalendarService::AuthenticationError)
 
@@ -46,6 +60,20 @@ RSpec.describe "Settings iCloud Calendar", type: :request do
 
       post disconnect_icloud_calendar_settings_path
 
+      expect(user.reload.icloud_email).to be_nil
+      expect(user.icloud_app_password).to be_nil
+    end
+
+    it "deletes Season-created copies from iCloud and clears the local reference" do
+      user.update!(icloud_email: "me@icloud.com", icloud_app_password: "abcd-efgh-ijkl-mnop")
+      ev = create(:calendar_event, user: user, source: "season", icloud_event_id: "season-copy-1")
+      service = instance_double(IcloudCalendarService, delete_event: true)
+      allow(IcloudCalendarService).to receive(:new).and_return(service)
+
+      post disconnect_icloud_calendar_settings_path
+
+      expect(service).to have_received(:delete_event).with("season-copy-1")
+      expect(ev.reload.icloud_event_id).to be_nil
       expect(user.reload.icloud_email).to be_nil
       expect(user.icloud_app_password).to be_nil
     end
@@ -70,6 +98,23 @@ RSpec.describe "Settings iCloud Calendar", type: :request do
       imported = CalendarEvent.find_by(icloud_event_id: "new-event")
       expect(imported.title).to eq("Team sync")
       expect(imported.location).to eq("Zoom")
+    end
+
+    it "updates an existing imported event instead of duplicating it" do
+      user.update!(icloud_email: "me@icloud.com", icloud_app_password: "abcd-efgh-ijkl-mnop")
+      create(:calendar_event, user: user, source: "icloud", icloud_event_id: "existing", title: "Old title")
+
+      events = [
+        IcloudCalendarService::Event.new(uid: "existing", summary: "New title", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour)
+      ]
+      icloud_service = instance_double(IcloudCalendarService, list_events: events)
+      allow(IcloudCalendarService).to receive(:new).and_return(icloud_service)
+
+      expect {
+        post sync_icloud_calendar_settings_path
+      }.not_to change(CalendarEvent, :count)
+
+      expect(user.calendar_events.find_by(icloud_event_id: "existing").title).to eq("New title")
     end
   end
 end
