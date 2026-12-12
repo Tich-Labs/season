@@ -23,14 +23,6 @@ export default class extends Controller {
     }
   }
 
-  // Apple Calendar has no OAuth — on iOS the native EventKit bridge shows the
-  // Calendar permission prompt and reads/writes Apple Calendar directly (no
-  // email/password). Hand the chosen direction off to that bridge.
-  connectApple () {
-    const direction = this.element.dataset.selected || 'one_way'
-    window.dispatchEvent(new CustomEvent('season:calendar-connect', { detail: { provider: 'apple', direction } }))
-  }
-
   #apply (selected) {
     this.optionTargets.forEach(option => {
       const active = option.dataset.direction === selected

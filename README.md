@@ -2,7 +2,7 @@
 
 Women's health tracking app — Rails 8 + Hotwire + Hotwire Native (iOS and Android).
 
-**Live**: [seasonv2.onrender.com](https://seasonv2.onrender.com)
+**Live**: [app.season.vision](https://app.season.vision) (`seasonv2.onrender.com` redirects)
 
 ## Stack
 
@@ -53,7 +53,7 @@ Run all checks before pushing. The pre-push hook currently runs Ruby lint.
 
 ## Native apps
 
-Both apps are Hotwire Native wrappers around `https://seasonv2.onrender.com`. Server-rendered Rails views are displayed inside native navigation stacks.
+Both apps are Hotwire Native wrappers around `https://app.season.vision`. Server-rendered Rails views are displayed inside native navigation stacks.
 
 ### Password reset deep links
 
@@ -62,7 +62,7 @@ Rails serves the association files used by iOS Universal Links and Android App L
 - `/.well-known/apple-app-site-association`
 - `/.well-known/assetlinks.json`
 
-iOS declares `applinks:seasonv2.onrender.com`; Android declares a verified `VIEW` intent filter for `seasonv2.onrender.com` password reset paths. Password reset URLs open the native app when installed and fall back to the web app otherwise.
+iOS declares `applinks:seasonv2.onrender.com` (legacy host) and Android declares a verified `VIEW` intent filter for `seasonv2.onrender.com` password reset paths. Password reset URLs open the native app when installed and fall back to the web app otherwise.
 
 These endpoints must be deployed before rebuilding the native apps with the updated entitlements/intent filters.
 
@@ -92,21 +92,22 @@ jarsigner -verify app/build/outputs/bundle/release/app-release.aab
 
 The signed AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`. GitHub Actions validates signing/Play secrets before uploading to the configured track.
 
-## Google Calendar
+## Calendar sync
 
-Production always uses:
-
-```text
-https://seasonv2.onrender.com/settings/google_calendar_callback
-```
-
-For local OAuth testing, set this in gitignored `.env`:
+- **Google Calendar**: OAuth connect from Settings → Calendar. Production uses the HTTPS callback below (must be in Google Cloud “Authorized redirect URIs”).
+- **Apple Calendar (iCloud)**: CalDAV using an Apple ID + app-specific password (no OAuth). Connect verifies credentials, then import-only mode imports events immediately on connect; “Sync now” imports again (and can backfill Season events when two-way is enabled).
 
 ```text
-GOOGLE_CALENDAR_REDIRECT_URI=https://seasonv2.onrender.com/settings/google_calendar_callback
+https://app.season.vision/settings/google_calendar_callback
 ```
 
-The same Google OAuth client must include this callback URL in **Authorized redirect URIs**. The iOS native OAuth flow uses this HTTPS callback even when Rails is running locally. Restart Rails after changing `.env`.
+For local OAuth testing, set this in gitignored `.env` (same registered HTTPS callback for native/iOS OAuth):
+
+```text
+GOOGLE_CALENDAR_REDIRECT_URI=https://app.season.vision/settings/google_calendar_callback
+```
+
+Restart Rails after changing `.env`.
 
 ## Docs
 

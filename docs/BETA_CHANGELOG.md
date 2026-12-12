@@ -86,6 +86,10 @@ This is the running record for the Oct 7 beta. Add a dated entry here for every 
 - Android local release signing works from gitignored `android/keystore.properties` or `ANDROID_KEY_*` env vars; unsigned AABs remain the CI/r0adkll path.
 - iOS CI now uses the `xcode-27` runner and fails fast unless the iOS 27 SDK is present; IPA is still downloaded and uploaded via Transporter.
 
+## 2026-12-12
+
+- Apple Calendar (iCloud CalDAV): connect now verifies credentials, imports events immediately in import-only mode, and saves the connection atomically; manual sync handles auth failures cleanly. Removed the iOS-native EventKit connect path in favor of the CalDAV form (password visibility toggle). Updated README/domain references for `app.season.vision`.
+
 ## Current working tree — not committed yet
 
 ### Google Calendar import fixes

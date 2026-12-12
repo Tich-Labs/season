@@ -170,7 +170,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "GET /settings/calendar keeps the iCloud connect form outside the preferences form" do
-    get calendar_settings_path
+    get calendar_settings_path, headers: {"User-Agent" => "Hotwire Native iOS"}
     assert_response :success
 
     doc = Nokogiri::HTML(response.body)

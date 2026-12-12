@@ -3,17 +3,29 @@ require "rails_helper"
 RSpec.describe "Settings iCloud Calendar", type: :request do
   let(:user) { create(:user, :onboarded) }
 
-  before { post session_path, params: {email: user.email, password: "password123"} }
+  before do
+    PolicyAcceptanceRecorder.call(
+      user: user, language: "en", source: "email_registration", policy_version: Legal::Versions.current
+    )
+    post session_path, params: {email: user.email, password: "password123"}
+  end
 
   describe "POST /settings/connect_icloud_calendar" do
-    it "saves the credentials and redirects with a success notice when they verify" do
-      allow(IcloudCalendarService).to receive(:verify_credentials!).and_return(true)
+    it "imports iCloud events on connect in import-only mode" do
+      event = IcloudCalendarService::Event.new(uid: "shared-event", summary: "Sample event", starts_at: 1.day.from_now)
+      create(:calendar_event, source: "icloud", icloud_event_id: event.uid)
+      service = instance_double(IcloudCalendarService, list_events: [event])
+      allow(IcloudCalendarService).to receive_messages(verify_credentials!: true, new: service)
 
-      post connect_icloud_calendar_settings_path, params: {icloud_email: "me@icloud.com", icloud_app_password: "abcd-efgh-ijkl-mnop"}
+      post connect_icloud_calendar_settings_path, params: {
+        icloud_email: "me@icloud.com", icloud_app_password: "abcd-efgh-ijkl-mnop", direction: "one_way"
+      }
 
       expect(response).to redirect_to(calendar_settings_path)
       expect(user.reload.icloud_email).to eq("me@icloud.com")
       expect(user.icloud_app_password).to eq("abcd-efgh-ijkl-mnop")
+      expect(user.icloud_calendar_sync_level).to eq("one_way")
+      expect(user.calendar_events.from_icloud.pluck(:icloud_event_id)).to eq([event.uid])
     end
 
     it "does not save anything and shows an alert when verification fails" do

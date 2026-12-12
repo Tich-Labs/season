@@ -185,14 +185,24 @@ class SettingsController < ApplicationController
   # password fails loudly here instead of silently on the first sync.
   def connect_icloud_calendar
     direction = params[:direction].presence_in(User::CALENDAR_SYNC_DIRECTIONS) || "one_way"
-    IcloudCalendarService.verify_credentials!(params[:icloud_email], params[:icloud_app_password])
-    current_user.update!(
-      icloud_email: params[:icloud_email],
-      icloud_app_password: params[:icloud_app_password],
+    email = params[:icloud_email].to_s.strip
+    app_password = params[:icloud_app_password].to_s.strip
+    stage = "credential verification"
+    IcloudCalendarService.verify_credentials!(email, app_password)
+    current_user.assign_attributes(
+      icloud_email: email,
+      icloud_app_password: app_password,
       icloud_calendar_sync_level: direction
     )
+    stage = "initial import"
+    events = fetch_icloud_events if direction == "one_way"
+    current_user.transaction do
+      current_user.save!
+      import_icloud_events(events) if events
+    end
     redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_connected", default: "Apple Calendar connected")
-  rescue IcloudCalendarService::AuthenticationError
+  rescue IcloudCalendarService::AuthenticationError => error
+    Rails.logger.warn("[IcloudCalendar] connection failed during #{stage}: #{error.message}")
     redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Connection failed — check your Apple ID and app-specific password")
   end
 
@@ -203,31 +213,12 @@ class SettingsController < ApplicationController
 
   # Import from Apple Calendar (and backfill Season -> Apple when two-way).
   def sync_icloud_calendar
-    service = IcloudCalendarService.new(current_user)
-    events = service.list_events(time_min: 3.months.ago, time_max: 3.months.from_now)
-
-    imported = 0
-    (events || []).each do |event|
-      next if event.starts_at.nil?
-      next if CalendarEvent.exists?(icloud_event_id: event.uid)
-
-      CalendarEvent.create!(
-        user: current_user,
-        icloud_event_id: event.uid,
-        source: "icloud",
-        title: event.summary.presence || t("calendar.appointments.untitled"),
-        date: event.starts_at.to_date,
-        start_time: event.starts_at.strftime("%H:%M"),
-        end_time: event.ends_at&.strftime("%H:%M"),
-        notes: event.description,
-        location: event.location
-      )
-      imported += 1
-    end
-
+    imported = import_icloud_events(fetch_icloud_events)
     enqueue_icloud_backfill if current_user.icloud_calendar_push_allowed?
 
     redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_synced", count: imported, default: "Synced #{imported} events from Apple Calendar")
+  rescue IcloudCalendarService::AuthenticationError
+    redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Connection failed — check your Apple ID and app-specific password")
   end
 
   KEY_TO_REMINDER = {
@@ -477,6 +468,34 @@ class SettingsController < ApplicationController
     user.calendar_events.from_season.where(google_event_id: nil).find_each do |event|
       GoogleCalendarPushJob.perform_later("create", user_id: user.id, calendar_event_id: event.id)
     end
+  end
+
+  def fetch_icloud_events
+    events = IcloudCalendarService.new(current_user).list_events(time_min: 3.months.ago, time_max: 3.months.from_now)
+    raise IcloudCalendarService::AuthenticationError if events.nil?
+
+    events
+  end
+
+  def import_icloud_events(events)
+    imported = 0
+    events.each do |event|
+      next if event.starts_at.nil?
+      next if event.uid.blank? || current_user.calendar_events.exists?(icloud_event_id: event.uid)
+
+      current_user.calendar_events.create!(
+        icloud_event_id: event.uid,
+        source: "icloud",
+        title: event.summary.presence || t("calendar.appointments.untitled"),
+        date: event.starts_at.to_date,
+        start_time: event.starts_at.strftime("%H:%M"),
+        end_time: event.ends_at&.strftime("%H:%M"),
+        notes: event.description,
+        location: event.location
+      )
+      imported += 1
+    end
+    imported
   end
 
   def enqueue_icloud_backfill(user = current_user)

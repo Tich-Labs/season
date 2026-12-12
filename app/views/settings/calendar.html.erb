@@ -131,9 +131,7 @@
         <%= render "settings/calendar_sync_sheet", provider: "google" %>
       </div>
 
-      <%# Apple Calendar — native iOS connects via EventKit (a permission
-           prompt, no password); web falls back to CalDAV with an Apple ID +
-           app-specific password because Apple offers no calendar OAuth. %>
+      <%# Apple Calendar connects through the iCloud CalDAV form. %>
       <div data-controller="calendar-sync-sheet">
         <% if @user.icloud_connected? %>
           <div class="py-3">
@@ -186,7 +184,7 @@
           </div>
         <% end %>
         <% unless @user.icloud_connected? %>
-          <%= render "settings/calendar_sync_sheet", provider: "apple", ios_native: ios_native? %>
+          <%= render "settings/calendar_sync_sheet", provider: "apple" %>
         <% end %>
       </div>
 
