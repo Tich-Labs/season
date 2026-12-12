@@ -76,16 +76,35 @@
       <span class="text-brand-primary text-base font-medium"><%= t("settings.calendar.links_and_syncs") %></span>
     </div>
 
-    <div>
+    <% google_connected = @user.google_calendar_connected? %>
+    <% apple_connected = @user.icloud_connected? %>
+    <%# Only one calendar provider's sync controls are open at a time; the
+         first connected provider starts open and the accordion controller
+         collapses the rest. %>
+    <% google_open = google_connected %>
+    <% apple_open = apple_connected && !google_connected %>
+
+    <div data-controller="calendar-sync-accordion">
       <%# Google Calendar — connect flow opens the direction sheet; connected
            state persists direction changes via the sync-direction controller. %>
-      <div data-controller="calendar-sync-sheet">
+      <div data-controller="calendar-sync-sheet"
+           data-calendar-sync-accordion-target="panel"
+           data-panel-key="google"
+           data-expanded="<%= google_open %>"
+           aria-expanded="<%= google_open %>">
         <% if @user.google_calendar_connected? %>
           <div class="flex items-center justify-between gap-3 py-3">
-            <div class="flex flex-col gap-0.5">
-              <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
-              <span class="text-brand-secondary text-sm"><%= t("settings.calendar.google_calendar") %> · <%= @user.google_calendar_email %></span>
-            </div>
+            <button type="button"
+                    data-action="click->calendar-sync-accordion#toggle"
+                    class="flex items-center gap-2 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer text-brand-primary">
+              <span class="flex flex-col gap-0.5 flex-1">
+                <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
+                <span class="text-brand-secondary text-sm"><%= t("settings.calendar.google_calendar") %> · <%= @user.google_calendar_email %></span>
+              </span>
+              <svg data-accordion-chevron class="transition-transform duration-200 shrink-0 <%= "rotate-180" if google_open %>" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
             <%= button_to(native_app? ? disconnect_google_calendar_native_settings_path : disconnect_google_calendar_settings_path,
                   method: :post,
                   form: native_app? ? { data: { turbo: false } } : {},
@@ -93,8 +112,9 @@
               <%= t("settings.calendar.disconnect") %>
             <% end %>
           </div>
-          <div class="pt-1"
+          <div class="pt-1" <%= "hidden" unless google_open %>
                data-controller="calendar-sync-direction"
+               data-calendar-sync-accordion-target="body"
                data-selected="<%= @user.calendar_sync_level == "two_way" ? "two_way" : "one_way" %>"
                data-calendar-sync-direction-save-url-value="<%= update_google_calendar_sync_settings_path %>"
                data-saving-text="<%= t("settings.calendar.sync_direction_saving", default: "Saving sync direction...") %>"
@@ -137,21 +157,33 @@
       </div>
 
       <%# Apple Calendar connects through the iCloud CalDAV form. %>
-      <div data-controller="calendar-sync-sheet">
+      <div data-controller="calendar-sync-sheet"
+           data-calendar-sync-accordion-target="panel"
+           data-panel-key="apple"
+           data-expanded="<%= apple_open %>"
+           aria-expanded="<%= apple_open %>">
         <% if @user.icloud_connected? %>
           <div class="flex items-center justify-between gap-3 py-3">
-            <div class="flex flex-col gap-0.5">
-              <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
-              <span class="text-brand-secondary text-sm"><%= t("settings.calendar.apple_calendar", default: "Apple Calendar") %></span>
-            </div>
+            <button type="button"
+                    data-action="click->calendar-sync-accordion#toggle"
+                    class="flex items-center gap-2 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer text-brand-primary">
+              <span class="flex flex-col gap-0.5 flex-1">
+                <span class="text-green-700 text-base font-semibold"><%= t("settings.calendar.connected") %></span>
+                <span class="text-brand-secondary text-sm"><%= t("settings.calendar.apple_calendar", default: "Apple Calendar") %></span>
+              </span>
+              <svg data-accordion-chevron class="transition-transform duration-200 shrink-0 <%= "rotate-180" if apple_open %>" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
             <%= button_to disconnect_icloud_calendar_settings_path,
                   method: :post,
                   class: "min-h-12 px-5 rounded-xl border-2 border-brand-primary bg-white text-brand-primary text-base font-semibold" do %>
               <%= t("settings.calendar.disconnect") %>
             <% end %>
           </div>
-          <div class="pt-1"
+          <div class="pt-1" <%= "hidden" unless apple_open %>
                data-controller="calendar-sync-direction"
+               data-calendar-sync-accordion-target="body"
                data-selected="<%= @user.icloud_calendar_sync_level == "two_way" ? "two_way" : "one_way" %>"
                data-calendar-sync-direction-save-url-value="<%= update_icloud_calendar_sync_settings_path %>"
                data-saving-text="<%= t("settings.calendar.sync_direction_saving", default: "Saving sync direction...") %>"
