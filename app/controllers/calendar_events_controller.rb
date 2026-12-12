@@ -19,6 +19,7 @@ class CalendarEventsController < ApplicationController
   end
 
   def edit
+    return redirect_read_only if imported_event?
     @period_ranges = period_ranges_json
     session[:appointment_return_to] = request.referer if request.referer.present?
   end
@@ -36,6 +37,7 @@ class CalendarEventsController < ApplicationController
   end
 
   def update
+    return redirect_read_only if imported_event?
     if @event.update(event_params)
       push_to_google(:update, @event.id)
       push_to_icloud(:update, @event.id)
@@ -46,6 +48,7 @@ class CalendarEventsController < ApplicationController
   end
 
   def destroy
+    return redirect_read_only if imported_event?
     google_event_id = @event.google_event_id
     icloud_event_id = @event.icloud_event_id
     @event.destroy
@@ -77,6 +80,14 @@ class CalendarEventsController < ApplicationController
   def set_event
     @event = current_user.visible_calendar_events.find(params[:id])
     authorize @event
+  end
+
+  def imported_event?
+    @event.source != "season"
+  end
+
+  def redirect_read_only
+    redirect_to session.delete(:appointment_return_to) || forecast_path, alert: t("calendar.appointments.read_only")
   end
 
   def event_params

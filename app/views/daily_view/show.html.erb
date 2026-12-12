@@ -168,14 +168,41 @@
           <% dur = 30 if dur <= 0 %>
           <% top_px    = [((s_h - timeline_start_h) * hour_px + s_m.to_f * hour_px / 60.0).round, 0].max %>
           <% height_px = [(dur * hour_px / 60.0).round, 26].max %>
-          <%= link_to edit_calendar_event_path(evt),
-                class: "absolute no-underline block", style: "left:48px; right:8px; top:#{top_px}px; height:#{height_px}px; background:#{phase_col}; border-radius:6px; padding:5px 8px; overflow:hidden; box-sizing:border-box; z-index:1;" do %>
-            <div class="text-white text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis leading-relaxed"><%= evt.title %></div>
-            <% if height_px > 30 && et %>
-              <div class="text-white text-xs opacity-80 mt-0.5"><%= st.strftime("%H:%M") %>&ndash;<%= et.strftime("%H:%M") %></div>
+          <% imported = evt.source != "season" %>
+          <% source_label = evt.from_google? ? "Google" : "Apple" %>
+          <% compact = height_px < 44 %>
+          <% medium = height_px >= 44 && height_px < 60 %>
+          <% pad = compact ? "3px 6px" : "5px 8px" %>
+          <% block_content = capture do %>
+            <div class="flex items-start justify-between gap-1 min-w-0">
+              <div class="text-white font-bold whitespace-nowrap overflow-hidden text-ellipsis min-w-0 <%= compact ? 'text-[11px] leading-[1.2]' : 'text-xs leading-relaxed' %>"><%= evt.title %></div>
+              <% if imported %>
+                <span class="shrink-0 inline-flex items-center gap-1 font-semibold leading-none rounded-full <%= compact ? 'text-[9px] px-1 py-px' : 'text-[10px] px-1.5 py-0.5' %>" style="border:1px solid rgba(255,255,255,0.65);opacity:0.9;">
+                  <svg width="<%= compact ? 8 : 9 %>" height="<%= compact ? 8 : 9 %>" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:0 0 auto;">
+                    <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+                    <path d="M8 3v4M16 3v4M3 9h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                  <% unless compact %><%= source_label %><% end %>
+                </span>
+              <% end %>
+            </div>
+            <% if !compact && et %>
+              <div class="text-white text-[11px] opacity-85 mt-0.5 leading-tight whitespace-nowrap overflow-hidden text-ellipsis"><%= st.strftime("%H:%M") %>&ndash;<%= et.strftime("%H:%M") %></div>
+            <% elsif compact && et %>
+              <div class="text-white text-[10px] opacity-85 leading-tight whitespace-nowrap overflow-hidden text-ellipsis"><%= st.strftime("%H:%M") %>&ndash;<%= et.strftime("%H:%M") %></div>
             <% end %>
-            <% if height_px > 46 && evt.notes.present? %>
-              <div class="text-white text-xs opacity-85 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis"><%= t("daily_view.show.note") %> <%= evt.notes %></div>
+            <% if height_px >= 60 && evt.notes.present? %>
+              <div class="text-white text-[11px] opacity-85 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis"><%= t("daily_view.show.note") %> <%= evt.notes %></div>
+            <% end %>
+          <% end %>
+          <% if imported %>
+            <div class="absolute block" style="left:48px; right:8px; top:<%= top_px %>px; height:<%= height_px %>px; background:<%= phase_col %>; border-radius:6px; padding:<%= pad %>; overflow:hidden; box-sizing:border-box; z-index:1;">
+              <%= block_content %>
+            </div>
+          <% else %>
+            <%= link_to edit_calendar_event_path(evt),
+                  class: "absolute no-underline block", style: "left:48px; right:8px; top:#{top_px}px; height:#{height_px}px; background:#{phase_col}; border-radius:6px; padding:#{pad}; overflow:hidden; box-sizing:border-box; z-index:1;" do %>
+              <%= block_content %>
             <% end %>
           <% end %>
         <% end %>

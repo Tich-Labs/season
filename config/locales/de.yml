@@ -449,6 +449,9 @@ de:
       add_appointment: "Termin hinzufügen"
       cycle_day: "Tag"
       untitled: "Ohne Titel"
+      read_only: "Nur lesen"
+      apple_calendar: "Apple Kalender"
+      google_calendar: "Google Kalender"
     index:
       day_view: "Tagesansicht"
       week_view: "Wochenansicht"

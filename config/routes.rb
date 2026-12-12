@@ -351,6 +351,11 @@ Rails.application.routes.draw do
     get "/", to: redirect("/beta", status: 302)
   end
   constraints(host: "seasonv2.onrender.com") do
+    match "*path", to: redirect(status: 302) { |_params, req|
+      uri = URI.parse(req.original_url)
+      uri.host = "app.season.vision"
+      uri.to_s
+    }, via: [:get, :head]
     get "/", to: redirect("https://app.season.vision/", status: 302)
   end
 

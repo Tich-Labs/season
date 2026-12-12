@@ -183,15 +183,30 @@
                 <% end_hour = event.end_time&.hour || (start_hour + 1) %>
                 <% top_px = [(start_hour - 6) * hour_px + event.start_time.min * hour_px / 60, 0].max %>
                 <% height_px = [(end_hour - start_hour) * hour_px, hour_px].max %>
-                <%= link_to calendar_event_path(event),
-                      class: "absolute block overflow-hidden rounded text-xs no-underline shadow-sm",
-                      style: "left: 2px; right: 2px; top: #{top_px}px; height: #{height_px}px; background: #{colour}; color: #FFFFFF; padding: 1rem 0.375rem;" do %>
+                <% imported = event.source != "season" %>
+                <% source_label = event.from_google? ? "Google" : "Apple" %>
+                <% block_content = capture do %>
                   <span class="font-bold block overflow-hidden text-ellipsis whitespace-nowrap">
                     <%= event.title %>
                   </span>
+                  <% if imported %>
+                    <span class="block text-[10px] opacity-85 overflow-hidden text-ellipsis whitespace-nowrap"><%= source_label %></span>
+                  <% end %>
                   <span class="text-xs opacity-80 block">
                     <%= event.start_time.strftime("%H:%M") %><%= event.end_time ? " – #{event.end_time.strftime('%H:%M')}" : "" %>
                   </span>
+                <% end %>
+                <% if imported %>
+                  <div class="absolute block overflow-hidden rounded text-xs shadow-sm"
+                       style="left: 2px; right: 2px; top: <%= top_px %>px; height: <%= height_px %>px; background: <%= colour %>; color: #FFFFFF; padding: 1rem 0.375rem;">
+                    <%= block_content %>
+                  </div>
+                <% else %>
+                  <%= link_to calendar_event_path(event),
+                        class: "absolute block overflow-hidden rounded text-xs no-underline shadow-sm",
+                        style: "left: 2px; right: 2px; top: #{top_px}px; height: #{height_px}px; background: #{colour}; color: #FFFFFF; padding: 1rem 0.375rem;" do %>
+                    <%= block_content %>
+                  <% end %>
                 <% end %>
               <% end %>
             </div>

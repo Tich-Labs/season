@@ -8,6 +8,14 @@ class CalendarEvent < ApplicationRecord
   scope :from_google, -> { where(source: "google") }
   scope :from_icloud, -> { where(source: "icloud") }
 
+  def from_google?
+    source == "google"
+  end
+
+  def from_icloud?
+    source == "icloud"
+  end
+
   # Combines the date-only `date`/`end_date` columns with the time-only
   # `start_time`/`end_time` columns into real timestamps -- Google Calendar
   # (and anything else that needs a single instant) wants one datetime, not

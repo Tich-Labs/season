@@ -446,6 +446,9 @@ en:
       add_appointment: "Add appointment"
       cycle_day: "Day"
       untitled: "Untitled"
+      read_only: "Read only"
+      apple_calendar: "Apple Calendar"
+      google_calendar: "Google Calendar"
     index:
       day_view: "Day View"
       week_view: "Week View"
