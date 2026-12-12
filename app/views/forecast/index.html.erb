@@ -34,7 +34,7 @@
     <%# ── Back ────────────────────────────────────────────────────────── %>
     <div class="pt-4">
       <a href="<%= calendar_path %>"
-         onclick="if (window.history.length > 1) { window.history.back(); return false; }"
+         data-controller="history-back" data-action="click->history-back#back"
          class="text-sm font-medium no-underline font-sans"
          style="color:var(--phase-color)"><%= t("forecast.index.back") %></a>
     </div>

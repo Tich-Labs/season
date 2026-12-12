@@ -27,7 +27,7 @@
   </div>
 
   <a href="<%= profile_settings_path %>"
-     onclick="if (window.history.length > 1) { window.history.back(); return false; }"
+     data-controller="history-back" data-action="click->history-back#back"
      class="inline-block text-sm font-medium no-underline font-sans text-brand-primary mb-2"><%= t("shared.back") %></a>
 
   <% unless current_user.pin_set? %>

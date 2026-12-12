@@ -22,7 +22,7 @@
       <%# Falls back to the phase list when there's no in-app history to go back to
           (deep link, native push into a fresh WebView, opened in a new tab, etc.) %>
       <a href="<%= information_path %>"
-         onclick="if (window.history.length > 1) { window.history.back(); return false; }"
+         data-controller="history-back" data-action="click->history-back#back"
          class="text-brand-primary no-underline text-base font-normal">
         <%= t("information.back") %>
       </a>

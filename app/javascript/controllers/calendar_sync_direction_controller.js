@@ -2,7 +2,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['option', 'connectLink', 'directionInput']
+  static targets = ['option', 'connectLink', 'directionInput', 'status']
   static values = { saveUrl: String }
 
   connect () {
@@ -12,15 +12,26 @@ export default class extends Controller {
   async select (event) {
     const direction = event.currentTarget.dataset.direction
     const previous = this.element.dataset.selected || 'one_way'
+    if (direction === previous && !this.hasSaveUrlValue) return
+
+    if (direction === 'two_way' && previous !== 'two_way' && this.element.dataset.confirmTwoWayText) {
+      if (!window.confirm(this.element.dataset.confirmTwoWayText)) return
+    }
+
     this.#apply(direction)
 
     if (!this.hasSaveUrlValue) return
 
+    this.#setBusy(true)
+    this.#showStatus(this.element.dataset.savingText || 'Saving...')
     if (await this.#persist(direction)) {
       this.element.dataset.selected = direction
+      this.#showStatus(this.element.dataset.savedText || 'Saved', false)
     } else {
       this.#apply(previous)
+      this.#showStatus(this.element.dataset.errorText || 'Could not save sync direction. Please try again.', true)
     }
+    this.#setBusy(false)
   }
 
   #apply (selected) {
@@ -53,6 +64,7 @@ export default class extends Controller {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
           'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content
         },
         body: JSON.stringify({ direction })
@@ -61,5 +73,21 @@ export default class extends Controller {
     } catch (_error) {
       return false
     }
+  }
+
+  #setBusy (busy) {
+    this.element.querySelectorAll('[data-sync-direction-action]').forEach(el => {
+      el.disabled = busy
+      el.classList.toggle('opacity-50', busy)
+      el.classList.toggle('pointer-events-none', busy)
+    })
+  }
+
+  #showStatus (message, error = false) {
+    if (!this.hasStatusTarget) return
+    this.statusTarget.textContent = message
+    this.statusTarget.classList.remove('hidden')
+    this.statusTarget.classList.toggle('text-red-600', error)
+    this.statusTarget.classList.toggle('text-green-700', !error)
   }
 }

@@ -29,7 +29,7 @@
       <span class="text-brand-primary text-lg font-bold"><%= t("settings.language.title") %></span>
     </div>
     <a href="<%= safe_back_path(edit_settings_path, allowed: [edit_settings_path, user_root_path]) %>"
-       onclick="if (window.history.length > 1) { window.history.back(); return false; }"
+       data-controller="history-back" data-action="click->history-back#back"
        class="inline-block text-sm font-medium no-underline font-sans text-brand-primary mb-2"><%= t("shared.back") %></a>
     <div class="border-b border-brand-divider"></div>
 

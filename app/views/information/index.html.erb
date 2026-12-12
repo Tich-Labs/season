@@ -21,7 +21,7 @@
       <%# Falls back to the calendar when there's no in-app history to go back to
           (deep link, native push into a fresh WebView, opened in a new tab, etc.) %>
       <a href="<%= user_root_path %>"
-         onclick="if (window.history.length > 1) { window.history.back(); return false; }"
+         data-controller="history-back" data-action="click->history-back#back"
          class="text-brand-primary no-underline text-base font-normal">
         <%= t("information.back") %>
       </a>

@@ -140,6 +140,7 @@
         <%# Log out %>
         <%= button_to session_path, method: :delete,
               form_class: "contents",
+              form: {data: {turbo: false}},
               class: "absolute left-0 top-[706px] w-full h-[45px] flex items-center hover:bg-stone-50 cursor-pointer bg-transparent border-0 text-inherit font-inherit text-base" do %>
           <svg class="ml-[30px] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#933a35" stroke-width="1.5">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

@@ -11,6 +11,7 @@
     <% active = option[:key] == selected %>
     <button type="button"
             data-calendar-sync-direction-target="option"
+            data-sync-direction-action="true"
             data-action="click->calendar-sync-direction#select"
             data-direction="<%= option[:key] %>"
             aria-pressed="<%= active %>"

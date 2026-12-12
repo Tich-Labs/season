@@ -187,6 +187,7 @@
     <%= button_to session_path, method: :delete,
           class: "flex items-center gap-4 py-4 w-full text-left cursor-pointer",
           form_class: "contents",
+          form: {data: {turbo: false}},
           style: "background:none;border:none;color:#933A35;font:inherit;font-size:16px;font-weight:500;" do %>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-brand-primary shrink-0">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
