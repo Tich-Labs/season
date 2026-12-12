@@ -203,7 +203,7 @@ class SettingsController < ApplicationController
     redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_connected", default: "Apple Calendar connected")
   rescue IcloudCalendarService::AuthenticationError => error
     Rails.logger.warn("[IcloudCalendar] connection failed during #{stage}: #{error.message}")
-    redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Connection failed — check your Apple ID and app-specific password")
+    redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Use an app-specific password (appleid.apple.com), not your Apple ID password")
   end
 
   def disconnect_icloud_calendar
@@ -218,7 +218,7 @@ class SettingsController < ApplicationController
 
     redirect_to calendar_settings_path, notice: t("settings.calendar.icloud_synced", count: imported, default: "Synced #{imported} events from Apple Calendar")
   rescue IcloudCalendarService::AuthenticationError
-    redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Connection failed — check your Apple ID and app-specific password")
+    redirect_to calendar_settings_path, alert: t("settings.calendar.icloud_failed", default: "Use an app-specific password (appleid.apple.com), not your Apple ID password")
   end
 
   KEY_TO_REMINDER = {

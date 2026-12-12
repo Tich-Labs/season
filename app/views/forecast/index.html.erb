@@ -76,9 +76,10 @@
         <div class="flex flex-col gap-3">
           <% @events.each do |event| %>
             <% imported = event.source != "season" %>
+            <% editable = event.editable_in_season?(current_user) %>
             <% source_label = event.from_google? ? t("calendar.appointments.google_calendar") : t("calendar.appointments.apple_calendar") %>
             <% card_content = capture do %>
-              <div class="rounded-lg p-4 <%= imported ? "pb-4" : "pb-10" %> relative" style="background:color-mix(in srgb, var(--phase-color) 10%, transparent);">
+              <div class="rounded-lg p-4 <%= editable ? "pb-10" : "pb-4" %> relative" style="background:color-mix(in srgb, var(--phase-color) 10%, transparent);">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
                     <p class="text-xl font-semibold leading-tight font-sans" style="color:var(--phase-color)"><%= event.title %></p>
@@ -106,7 +107,7 @@
                     <% end %>
                   <% end %>
                 </div>
-                <% unless imported %>
+                <% if editable %>
                   <div class="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full" style="color:var(--phase-color);background:color-mix(in srgb, var(--phase-color) 12%, white);">
                     <svg width="20" height="20" viewBox="0 0 23 23" fill="none">
                       <path d="M10.538 1.917H8.621C3.83 1.917 1.913 3.834 1.913 8.625v5.75c0 4.792 1.917 6.709 6.708 6.709h5.75c4.792 0 6.709-1.917 6.709-6.709v-1.916" stroke="currentColor" stroke-width="2.02" stroke-linecap="round" stroke-linejoin="round" />
@@ -114,8 +115,7 @@
                       <path d="M14.285 3.978a5.75 5.75 0 014.734 4.734" stroke="currentColor" stroke-width="2.02" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                   </div>
-                <% end %>
-                <% if imported %>
+                <% elsif imported %>
                   <p class="mt-3 text-xs font-medium font-sans" style="color:var(--phase-color);opacity:0.45"><%= t("calendar.appointments.read_only") %></p>
                 <% end %>
                 <% if event.notes.present? %>
@@ -123,12 +123,12 @@
                 <% end %>
               </div>
             <% end %>
-            <% if imported %>
-              <div class="block"><%= card_content %></div>
-            <% else %>
+            <% if editable %>
               <%= link_to edit_calendar_event_path(event), class: "block no-underline", data: { turbo_action: "replace" } do %>
                 <%= card_content %>
               <% end %>
+            <% else %>
+              <div class="block"><%= card_content %></div>
             <% end %>
           <% end %>
         </div>

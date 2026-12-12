@@ -10,11 +10,15 @@ RSpec.describe "CalendarEvents Google Calendar push", type: :request do
     create(:user, :onboarded,
       google_access_token: "access-token",
       google_refresh_token: "refresh-token",
-      google_token_expires_at: 1.hour.from_now)
+      google_token_expires_at: 1.hour.from_now,
+      calendar_sync_level: "two_way")
   end
   let(:unconnected_user) { create(:user, :onboarded) }
 
   def login_as(user)
+    PolicyAcceptanceRecorder.call(
+      user: user, language: "en", source: "email_registration", policy_version: Legal::Versions.current
+    )
     post session_path, params: {email: user.email, password: "password123"}
   end
 

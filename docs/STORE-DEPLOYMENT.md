@@ -7,7 +7,7 @@
 
 ## Architecture
 
-The web app runs on Render at `https://seasonv2.onrender.com`. iOS and Android use **Hotwire Native** — native tab bars (Calendar / Tracking / Settings) replace the web burger menu. All content is server-rendered HTML.
+The web app runs on Render at `https://app.season.vision`. iOS and Android use **Hotwire Native** — native tab bars (Calendar / Tracking / Settings) replace the web burger menu. All content is server-rendered HTML.
 
 ---
 
@@ -83,14 +83,14 @@ xcode-27 runner (iOS 27 SDK) → SPM resolve → xcodebuild archive (no signing)
 
 ## iOS TestFlight
 
-1. Build locally (`ios/SeasonApp/build/SeasonApp.ipa`) or download the IPA artifact from GitHub → **Actions** → **iOS Build**.
+1. Run GitHub → **Actions** → **iOS Build** from `main`. After it succeeds, download and unzip the **SeasonApp.ipa** artifact.
 2. Open **Transporter**, sign in with the Apple ID, and drag in `SeasonApp.ipa`.
 3. [App Store Connect](https://appstoreconnect.apple.com) → TestFlight → select the processed build.
 4. Add testers → they install via the TestFlight app.
 
-Bump `CURRENT_PROJECT_VERSION` before each new archive; App Store Connect rejects duplicate build numbers.
+CI assigns the build number as `200 + github.run_number`. For a manually archived build, choose a number above the last upload and coordinate it with the next CI number. App Store Connect rejects duplicate build numbers.
 
-Starting April 2027, App Store Connect requires iOS/iPadOS apps to be built with the iOS 27 SDK. CI uses the `xcode-27` runner, so downloaded IPA artifacts meet that rule. A local Xcode 27 build requires macOS 26.6 or later; this repo's project deployment target (`IPHONEOS_DEPLOYMENT_TARGET = 17.2`) already satisfies the separate iOS 15 minimum target rule. An ITMS-90725 message before that date is a warning, not a rejection, if delivery succeeded.
+Starting April 2027, App Store Connect requires iOS/iPadOS apps to be built with the iOS 27 SDK. CI uses the `xcode-27` runner, so downloaded IPA artifacts meet that rule. A local Xcode 27 build requires macOS 26.6 or later; this repo's project deployment target (`IPHONEOS_DEPLOYMENT_TARGET = 17.4`) already satisfies the separate iOS 15 minimum target rule. An ITMS-90725 message before that date is a warning, not a rejection, if delivery succeeded.
 
 ---
 
@@ -275,8 +275,8 @@ for a manual retry).
 
 | What | How |
 |------|-----|
-| Hotwire Native can't compile locally (needs Xcode 15+) | Use CI (`macos-latest` runner) |
-| iOS simulator testing | Plain WKWebView + `localhost:3000` via Xcode 14.2 |
+| Hotwire Native can't compile locally (needs Xcode 15+) | Use the iOS Build workflow (`xcode-27` runner) |
+| iOS simulator testing | Use the SeasonApp Debug scheme and point its base URL to `http://localhost:3000` |
 | Android | Android Studio 2023.1.1 (last version for macOS 12) |
 | Rails | `rbenv` Ruby 3.4.7 |
 | Cross-platform testing | E2E Playwright tests against `localhost:3000` |
@@ -291,7 +291,7 @@ for a manual retry).
 | App Store Connect | https://appstoreconnect.apple.com |
 | Google Play Console | https://play.google.com/console |
 | Hotwire Native iOS | https://github.com/hotwired/hotwire-native-ios |
-| Season Render URL | https://seasonv2.onrender.com |
+| Season production URL | https://app.season.vision |
 | iOS project | `ios/SeasonApp/` |
 | Android project | `android/` |
 | Android signing config | `android/app/build.gradle.kts` |

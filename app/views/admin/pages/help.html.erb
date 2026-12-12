@@ -15,14 +15,14 @@
     </h3>
     <p class="text-sm text-gray-600 mb-3">The default landing page and user management hub. Lists every registered user.</p>
     <ul class="space-y-1.5 text-sm text-gray-600 ml-9 list-disc">
-      <li><strong>Search</strong> by name or user ID via the top search bar.</li>
+      <li><strong>Search</strong> by user ID via the top search bar.</li>
       <li><strong>Filter</strong> by language (All / English / German) using the pill buttons.</li>
       <li><strong>Stats bar</strong> shows Total Users, Onboarded, English, and German counts.</li>
-      <li><strong>Table</strong> displays User ID, Name, Language, Onboarding badge, Sign-up date, and Streak.</li>
+      <li><strong>Table</strong> displays user ID, language, onboarding, sign-up date, streak, and tester status.</li>
       <li><strong>Promote/Demote</strong> — tap <em>Promote</em> to grant admin access or <em>Demote</em> to revoke it (with confirmation). Admins cannot demote or delete themselves.</li>
       <li><strong>Delete</strong> removes a non-admin user permanently. Admins cannot be deleted.</li>
       <li><strong>User detail page</strong> — click a user ID to see full profile: GDPR consents, cycle data, activity stats, period history, and an Admin Access toggle section.</li>
-      <li><strong>CSV export</strong> — the green "↓ CSV" button downloads all (filtered) users with Name, Email, Language, Onboarding, Sign-up date, and Streak.</li>
+      <li><strong>CSV export</strong> — the green "↓ CSV" button downloads the filtered list with user IDs, language, onboarding, sign-up date, streak, and tester fields.</li>
     </ul>
   </div>
 
@@ -50,17 +50,16 @@
     </div>
   </div>
 
-  <%# ── Launch Signups ── %>
+  <%# ── Beta Testers ── %>
   <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
     <h3 class="text-base font-bold text-brand-primary flex items-center gap-2 mb-3">
       <span class="w-7 h-7 rounded bg-brand-field flex items-center justify-center text-sm">3</span>
-      Launch Signups
+      Beta Testers
     </h3>
-    <p class="text-sm text-gray-600 mb-3">Pre-launch email capture list. Read-only — no editing or deleting.</p>
+    <p class="text-sm text-gray-600 mb-3">Review beta applicants and manage their invitation status.</p>
     <ul class="space-y-1.5 text-sm text-gray-600 ml-9 list-disc">
-      <li>Shows a numbered table of emails and sign-up timestamps.</li>
-      <li><strong>CSV export</strong> available to download the full list.</li>
-      <li>The sidebar badge shows the live total count.</li>
+      <li>Open a tester to review their platform and application details or update their status.</li>
+      <li>Use CSV export to review the applicant list outside Admin.</li>
     </ul>
   </div>
 
@@ -77,6 +76,16 @@
       <li><strong>CSV export</strong> downloads messages — optionally filtered by type.</li>
       <li><strong>Weekly Feedback Responses</strong> shows the last 200 survey answers (which question, which week, selected option, free-text details). Each response auto-emails a summary to Trello when submitted by the user.</li>
       <li>Sidebar badges show live counts for each category.</li>
+    </ul>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h3 class="text-base font-bold text-brand-primary mb-3">Calendar support</h3>
+    <ul class="space-y-1.5 text-sm text-gray-600 ml-9 list-disc">
+      <li>Open the user profile to check their connection, sync mode, display preferences, and stored event counts. Connected means Season has saved connection details.</li>
+      <li>If Connect does nothing, check whether the sheet opens and whether submitting it sends a request in the browser's Network tab.</li>
+      <li>If Apple rejects the connection, use the attempt timestamp to find the <code>[IcloudCalendar] connection failed during</code> entry in Render. Ask the user for the error and timestamp only.</li>
+      <li>If Sync now finds no new events, check the provider, date range, display toggle, and whether the event was already imported.</li>
     </ul>
   </div>
 

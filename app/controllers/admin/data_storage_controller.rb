@@ -26,12 +26,14 @@ class Admin::DataStorageController < Admin::BaseController
       week_start_day hide_past_events show_appointments show_cycledays
       show_moonphases show_week_numbers show_forecast show_prediction
       show_phases show_superpowers show_tracked_days show_cycle_day_on_band
+      show_google_appointments show_icloud_appointments
     ],
     "Google Calendar integration" => %w[
-      google_uid google_access_token google_refresh_token
+      calendar_sync_level google_access_token google_refresh_token
       google_token_expires_at google_calendar_email
     ],
-    "Other sign-in identifiers" => %w[facebook_uid apple_uid],
+    "Apple Calendar settings" => %w[icloud_calendar_sync_level],
+    "Social sign-in identifiers" => %w[google_uid facebook_uid apple_uid],
     "App security (not Devise)" => %w[pin_digest],
     "Email deliverability" => %w[email_bounce_type email_bounced_at],
     "Invite system" => %w[invite_token invite_token_expires_at invite_accepted_at],
@@ -46,13 +48,14 @@ class Admin::DataStorageController < Admin::BaseController
     ["Period starts", PeriodStart, "Period start markers (ordered list)"],
     ["Symptom logs", SymptomLog, "Mood / physical / mental / other tracked symptoms"],
     ["Superpower logs", SuperpowerLog, "Superpower tracking entries"],
-    ["Calendar events", CalendarEvent, "Appointments & events (incl. Google-synced)"],
+    ["Calendar events", CalendarEvent, "Season appointments and imported Google and iCloud events"],
     ["Reminders", Reminder, "Birth control / cycle-stage reminders"],
     ["Notifications", Notification, "In-app notifications"],
     ["Streaks", Streak, "Current tracking streak"],
     ["Feedback & support", Feedback, "Feedback / bug / support messages"],
     ["Weekly feedback responses", WeeklyFeedbackResponse, "8-week survey answers"],
     ["Consents", UserConsent, "GDPR consent records (health data, analytics, etc.)"],
+    ["Policy acceptances", PolicyAcceptance, "Versioned Terms and Privacy records"],
     ["Push subscriptions", PushSubscription, "Web push endpoints (device token points here)"],
     ["WebAuthn credentials", WebauthnCredential, "Passkey public keys (private key stays on device)"],
     ["Avatar attachments", ActiveStorage::Attachment, "Uploaded avatar images (blobs stored separately)"]

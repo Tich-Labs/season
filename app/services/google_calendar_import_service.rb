@@ -20,17 +20,23 @@ class GoogleCalendarImportService
   def import(event)
     start_time = event.start&.date_time || event.start&.date&.to_time
     return 0 unless start_time
-    return 0 if @user.calendar_events.exists?(google_event_id: event.id)
 
+    existing = @user.calendar_events.find_by(google_event_id: event.id)
     end_time = event.end&.date_time || event.end&.date&.to_time
-    @user.calendar_events.create!(
-      google_event_id: event.id,
-      source: "google",
+    attrs = {
       title: event.summary.presence || I18n.t("calendar.appointments.untitled"),
       date: start_time.to_date,
       start_time: start_time.strftime("%H:%M"),
       end_time: end_time&.strftime("%H:%M")
-    )
+    }
+
+    if existing
+      return 0 unless existing.from_google?
+      existing.update!(attrs)
+      return 0
+    end
+
+    @user.calendar_events.create!(attrs.merge(google_event_id: event.id, source: "google"))
     1
   end
 end

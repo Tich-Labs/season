@@ -115,11 +115,17 @@
 
     <%# ── Buttons ── %>
     <div class="flex flex-col gap-3 pt-7">
-      <%= link_to t("calendar_events.show.edit_appointment"), edit_calendar_event_path(@event),
-            class: "block w-full text-center text-white py-3.5 rounded-lg text-22 font-medium font-sans tracking-003 bg-brand-primary no-underline" %>
-      <%= button_to t("calendar_events.form.delete_appointment"), calendar_event_path(@event),
-            method: :delete, data: { turbo_confirm: t("calendar_events.show.confirm_delete") },
-            class: "w-full bg-transparent text-brand-primary rounded-lg text-22 font-medium font-sans cursor-pointer tracking-003 py-3.5 border-0" %>
+      <% if @event.editable_in_season?(current_user) %>
+        <%= link_to t("calendar_events.show.edit_appointment"), edit_calendar_event_path(@event),
+              class: "block w-full text-center text-white py-3.5 rounded-lg text-22 font-medium font-sans tracking-003 bg-brand-primary no-underline" %>
+        <%= button_to t("calendar_events.form.delete_appointment"), calendar_event_path(@event),
+              method: :delete, data: { turbo_confirm: t("calendar_events.show.confirm_delete") },
+              class: "w-full bg-transparent text-brand-primary rounded-lg text-22 font-medium font-sans cursor-pointer tracking-003 py-3.5 border-0" %>
+      <% else %>
+        <p class="text-center text-sm font-medium font-sans" style="color:#933A35;opacity:0.6;">
+          <%= @event.from_google? ? t("calendar.appointments.google_calendar") : t("calendar.appointments.apple_calendar") %> · <%= t("calendar.appointments.read_only") %>
+        </p>
+      <% end %>
     </div>
 
   </div>

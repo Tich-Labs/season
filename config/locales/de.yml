@@ -890,7 +890,7 @@ de:
       google_synced: "%{count} Termine aus Google Kalender synchronisiert"
       icloud_connected: "iCloud Kalender verbunden"
       icloud_disconnected: "iCloud Kalender getrennt"
-      icloud_failed: "Verbindung fehlgeschlagen — überprüfe deine Apple-ID und das App-spezifische Passwort"
+      icloud_failed: "Verwende ein App-spezifisches Passwort (appleid.apple.com), nicht dein Apple-ID-Passwort"
       icloud_synced: "%{count} Termine aus iCloud Kalender synchronisiert"
     notifications:
       title: "Benachrichtigungen & Erinnerungen"

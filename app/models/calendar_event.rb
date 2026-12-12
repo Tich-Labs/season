@@ -16,6 +16,14 @@ class CalendarEvent < ApplicationRecord
     source == "icloud"
   end
 
+  def editable_in_season?(user)
+    return true if source == "season"
+    return user.google_calendar_push_allowed? if from_google?
+    return user.icloud_calendar_push_allowed? if from_icloud?
+
+    false
+  end
+
   # Combines the date-only `date`/`end_date` columns with the time-only
   # `start_time`/`end_time` columns into real timestamps -- Google Calendar
   # (and anything else that needs a single instant) wants one datetime, not

@@ -851,7 +851,7 @@ en:
       google_synced: "Synced %{count} events from Google Calendar"
       icloud_connected: "iCloud Calendar connected"
       icloud_disconnected: "iCloud Calendar disconnected"
-      icloud_failed: "Connection failed — check your Apple ID and app-specific password"
+      icloud_failed: "Use an app-specific password (appleid.apple.com), not your Apple ID password"
       icloud_synced: "Synced %{count} events from iCloud Calendar"
     notifications:
       title: "Notifications & Reminders"

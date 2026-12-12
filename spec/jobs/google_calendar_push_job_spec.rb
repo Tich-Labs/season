@@ -5,7 +5,8 @@ RSpec.describe GoogleCalendarPushJob, type: :job do
     create(:user, :onboarded,
       google_access_token: "access-token",
       google_refresh_token: "refresh-token",
-      google_token_expires_at: 1.hour.from_now)
+      google_token_expires_at: 1.hour.from_now,
+      calendar_sync_level: "two_way")
   end
   let(:unconnected_user) { create(:user, :onboarded) }
 

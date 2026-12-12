@@ -169,6 +169,7 @@
           <% top_px    = [((s_h - timeline_start_h) * hour_px + s_m.to_f * hour_px / 60.0).round, 0].max %>
           <% height_px = [(dur * hour_px / 60.0).round, 26].max %>
           <% imported = evt.source != "season" %>
+          <% editable = evt.editable_in_season?(current_user) %>
           <% source_label = evt.from_google? ? "Google" : "Apple" %>
           <% compact = height_px < 44 %>
           <% medium = height_px >= 44 && height_px < 60 %>
@@ -195,15 +196,15 @@
               <div class="text-white text-[11px] opacity-85 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis"><%= t("daily_view.show.note") %> <%= evt.notes %></div>
             <% end %>
           <% end %>
-          <% if imported %>
-            <div class="absolute block" style="left:48px; right:8px; top:<%= top_px %>px; height:<%= height_px %>px; background:<%= phase_col %>; border-radius:6px; padding:<%= pad %>; overflow:hidden; box-sizing:border-box; z-index:1;">
-              <%= block_content %>
-            </div>
-          <% else %>
+          <% if editable %>
             <%= link_to edit_calendar_event_path(evt),
                   class: "absolute no-underline block", style: "left:48px; right:8px; top:#{top_px}px; height:#{height_px}px; background:#{phase_col}; border-radius:6px; padding:#{pad}; overflow:hidden; box-sizing:border-box; z-index:1;" do %>
               <%= block_content %>
             <% end %>
+          <% else %>
+            <div class="absolute block" style="left:48px; right:8px; top:<%= top_px %>px; height:<%= height_px %>px; background:<%= phase_col %>; border-radius:6px; padding:<%= pad %>; overflow:hidden; box-sizing:border-box; z-index:1;">
+              <%= block_content %>
+            </div>
           <% end %>
         <% end %>
 

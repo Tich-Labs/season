@@ -137,10 +137,10 @@
     </h3>
     <ul class="space-y-2 text-sm text-gray-600 list-disc ml-4">
       <li><strong>Deletion</strong> — deleting an account cascades through <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">dependent: :destroy</code> to every table above (see <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">User</code> associations).</li>
-      <li><strong>Consent</strong> — health-data processing consent is recorded per user in <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">user_consents</code> and visible on the admin user detail page.</li>
+      <li><strong>Consent</strong> — health-data processing consent is recorded per user in <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">user_consents</code> and visible on the admin user detail page. Terms acceptance and Privacy acknowledgement are recorded separately in <code>policy_acceptances</code>.</li>
       <li><strong>Device</strong> — no health data, notes, or tokens are written to the device; clearing the browser's site data removes everything client-side.</li>
-      <li><strong>Passwords</strong> — stored only as bcrypt hashes (<code class="text-xs bg-gray-100 px-1 py-0.5 rounded">encrypted_password</code>, <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">pin_digest</code>), never in plaintext.</li>
-      <li><strong>Third parties</strong> — Google/Apple/Facebook sign-in stores only the provider's account UID; Google Calendar sync stores access/refresh tokens to sync appointments.</li>
+      <li><strong>Season passwords and PINs</strong> — stored only as bcrypt hashes (<code class="text-xs bg-gray-100 px-1 py-0.5 rounded">encrypted_password</code>, <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">pin_digest</code>), never in plaintext.</li>
+      <li><strong>Third parties</strong> — Google/Apple/Facebook sign-in stores only the provider's account UID; Google Calendar uses access and refresh tokens. Apple Calendar uses an Apple Account and an app-specific credential for CalDAV.</li>
     </ul>
   </div>
 

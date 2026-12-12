@@ -6,14 +6,14 @@ This is the running record for the Oct 7 beta. Add a dated entry here for every 
 
 ## Status summary
 
-- Web production host: `seasonv2.onrender.com`.
-- iOS: Hotwire Native is the only native stack. TestFlight build succeeded; iOS CI publishes a signed IPA artifact for manual Transporter upload.
+- Web production host: `app.season.vision`.
+- iOS: Hotwire Native is the only native stack. TestFlight build succeeded; iOS CI uses Xcode 27, assigns build numbers from the workflow run number, and publishes a signed IPA for Transporter.
 - Android: historical Play upload was manual/local. GitHub Android CI is scaffolded but still needs `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Correct package ID is `com.onrender.seasonv2.rubynative` (confirmed in Google Play).
 - Legacy Ruby Native integration has been removed.
 - Security audit: Brakeman clean, bundler-audit clean after `rack-protection` `4.2.2`, importmap clean, npm audit clean. Manual P1/P2/P3 findings remain tracked separately.
 - Trello fixing list: safe-area, menu, and top-bar issues are fixed.
 - Trello testing list: streak counter, Google Calendar 500/OAuth config, and translations are fixed. “Track your day” is regression-only.
-- Not done: Apple calendar sync. Copper IUD has a copy-only commit but is still not marked done in Trello.
+- Apple Calendar import-only is implemented through iCloud CalDAV. Production connection is still unverified. Copper IUD has a copy-only commit but is still not marked done in Trello.
 
 ## 2026-10-08
 

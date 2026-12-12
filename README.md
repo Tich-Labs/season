@@ -109,6 +109,14 @@ GOOGLE_CALENDAR_REDIRECT_URI=https://app.season.vision/settings/google_calendar_
 
 Restart Rails after changing `.env`.
 
+### Calendar support and QA
+
+- **Import only** pulls new events into Season on connection and on **Sync now**. Google reads the primary calendar. Apple reads calendars discovered through iCloud CalDAV. Use a sample event within three months of today to test import. In Import only mode, imported appointments are read-only in Season.
+- **Two-way sync** also exports Season appointments and propagates Season-side edits and deletions to their provider copies. Provider-side edits and deletions do not refresh previously imported events.
+- **Disconnect** hides provider imports in Season. Google attempts to delete the Google copies created by Season before revoking its tokens. Apple clears the saved connection and leaves exported copies in iCloud.
+- Test in the web app with a dedicated provider account. Connect in Import only, confirm a sample provider event appears, create a Season appointment, and verify it stays in Season. Run **Sync now**, check the visibility toggle, and disconnect. For Apple, a successful production connection still needs verification.
+- If the Connect sheet fails to open, inspect the browser console and Network tab. If the Apple form submits and fails, filter Render logs for `[IcloudCalendar] connection failed during` and match the attempt timestamp.
+
 ## Docs
 
 - `AGENTS.md` — critical defaults, gotchas, iOS best practices

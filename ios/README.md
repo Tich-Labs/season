@@ -31,36 +31,13 @@ Native iOS wrapper using **Hotwire Native** (`hotwire-native-ios` via SPM).
 
 ## Development
 
-**Prerequisites:** Xcode 15.3+ on a macOS 13+ machine.
+Open `SeasonApp.xcodeproj` in Xcode, let Swift Package Manager resolve Hotwire Native, then run the SeasonApp scheme on a simulator.
 
-```bash
-open SeasonApp.xcodeproj
-# Wait for SPM to resolve HotwireNative dependency
-# Build and run from Xcode
-```
+`SeasonApp/Tabs.swift` sets the base URL. Debug currently points to a development tunnel. For local development, start Rails and set the Debug URL to `http://localhost:3000` in your local checkout. Release builds use `https://app.season.vision`.
 
-To test against localhost, build Debug scheme (uses `http://localhost:3000` base URL).
-Release builds use `https://seasonv2.onrender.com`.
+## TestFlight
 
-## Deployment
-
-### Fastlane (recommended, runs on CI)
-
-```bash
-cd ios/SeasonApp
-fastlane beta
-```
-
-### Manual CLI
-
-```bash
-cd ios/SeasonApp
-xcodebuild archive -scheme SeasonApp -archivePath build/SeasonApp.xcarchive -destination generic/platform=iOS
-xcodebuild -exportArchive -archivePath build/SeasonApp.xcarchive -exportPath build/ -exportOptionsPlist ExportOptions.plist
-xcrun altool --upload-app -f build/SeasonApp.ipa -t ios -u "$APPLE_ID" -p "$APP_SPECIFIC_PASSWORD"
-```
-
-Before TestFlight, change `aps-environment` in `SeasonApp.entitlements` from `development` to `production`.
+Run **iOS Build** from `main` in GitHub Actions. The workflow checks the iOS 27 SDK, assigns a build number, and publishes a signed IPA artifact. Download and unzip the artifact, then upload the IPA in Transporter. See the [store deployment runbook](../docs/STORE-DEPLOYMENT.md#ios-testflight) for signing and verification.
 
 ## Server Bridge Components
 
@@ -68,8 +45,8 @@ Before TestFlight, change `aps-environment` in `SeasonApp.entitlements` from `de
 |-----------|-----------------|---------|
 | `button` | `data-bridge--button` | Native UIBarButtonItem |
 | `notification-token` | `data-bridge--notification-token` | Push notification permission + registration |
-| `native-auth-token` | `data-bridge--native-auth-token` | Persists auth token in Keychain |
+| `native-sign-in` | `data-bridge--native-sign-in` | Starts native social sign-in and hands the session back to Rails |
 
 ---
 
-**Status:** Hotwire Native with 3-tab bar, push notifications, Keychain auth. CI-ready for TestFlight.
+**Status:** Hotwire Native with 3-tab bar, push notifications, and native social sign-in. CI-ready for TestFlight.

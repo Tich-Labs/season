@@ -70,12 +70,45 @@
     </div>
   </div>
 
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Calendar support</h3>
+    <% event_counts = @user.calendar_events.group(:source).count %>
+    <% sync_labels = { "off" => "Off", "one_way" => "Import only", "two_way" => "Two-way sync", "export" => "Export (legacy)" } %>
+    <% providers = [
+      ["Google Calendar", "google", @user.google_calendar_connected?, @user.calendar_sync_level, @user.show_google_appointments?],
+      ["Apple Calendar", "icloud", @user.icloud_connected?, @user.icloud_calendar_sync_level, @user.show_icloud_appointments?]
+    ] %>
+    <p class="text-sm text-gray-600 mb-3">Season-created appointments: <%= event_counts.fetch("season", 0) %></p>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <% providers.each do |name, source, connected, direction, visible| %>
+        <div>
+          <dt class="font-semibold text-gray-700"><%= name %></dt>
+          <dd><%= connected ? "Connected" : "Disconnected" %> · <%= sync_labels.fetch(direction, direction) %></dd>
+          <dd>Display preference: <%= visible ? "Show" : "Hide" %> · Stored imports: <%= event_counts.fetch(source, 0) %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
   <%# Two-column detail row %>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
 <%# GDPR & Consent Data %>
   <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
     <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">GDPR & Privacy</h3>
+    <% policy_version = Legal::Versions.current %>
+    <% accepted_policies = @user.policy_acceptances.where(version: policy_version).pluck(:policy) %>
+    <p class="text-xs text-gray-500 mb-2">Current policy version <%= policy_version %></p>
+    <dl class="space-y-2 text-sm mb-4">
+      <div class="flex items-center justify-between">
+        <dt>Terms acceptance</dt>
+        <dd><%= accepted_policies.include?("terms") ? "Accepted" : "Pending" %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt>Privacy acknowledgement</dt>
+        <dd><%= accepted_policies.include?("privacy") ? "Acknowledged" : "Pending" %></dd>
+      </div>
+    </dl>
     <dl class="space-y-3">
       <div class="flex items-center justify-between">
         <dt class="text-xs text-gray-500">Health Data Consent</dt>

@@ -11,7 +11,7 @@ Legend: **Repo** = verifiable from code. **Console** = must be checked by the ow
 |---|---|---|
 | OAuth client type | Web application | The server-side OmniAuth flow uses the web client. |
 | Authorised redirect URI (sign-in) | `https://seasonv2.onrender.com/users/auth/google_oauth2/callback` | A mismatch fails with `redirect_uri_mismatch`. |
-| Authorised redirect URI (Calendar) | `https://seasonv2.onrender.com/settings/google_calendar_callback` | Calendar connect. Keep separate from sign-in. |
+| Authorised redirect URI (Calendar) | `https://app.season.vision/settings/google_calendar_callback` | Calendar connect. Verify this URI on the OAuth client used by the deployed Rails service. |
 | Localhost redirect (dev only) | `http://localhost:3000/users/auth/google_oauth2/callback` | Local testing. Remove from production client if not needed. |
 | OAuth consent screen | Published or test users added. Scopes: `email`, `profile` (sign-in). Calendar scope separate. | Unpublished apps only allow listed test users. |
 | Client ID / secret in Render | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` set | Missing values fail at request time (not at boot). |

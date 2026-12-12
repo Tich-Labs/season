@@ -161,6 +161,7 @@
               <div class="flex-1 min-w-0">
                 <% events.each_with_index do |event, idx| %>
                   <% imported = event.source != "season" %>
+                  <% editable = event.editable_in_season?(current_user) %>
                   <% source_label = event.from_google? ? t("calendar.appointments.google_calendar") : t("calendar.appointments.apple_calendar") %>
                   <% row_content = capture do %>
                     <div class="flex items-center gap-5 py-2">
@@ -188,7 +189,7 @@
                           </p>
                         <% end %>
                       </div>
-                      <% unless imported %>
+                      <% if editable %>
                         <div class="shrink-0 flex h-7 w-7 items-center justify-center rounded-full" style="color:<%= day_colour %>;background:color-mix(in srgb, <%= day_colour %> 12%, white);">
                           <svg width="16" height="16" viewBox="0 0 23 23" fill="none" aria-hidden="true">
                             <path d="M10.538 1.917H8.621C3.83 1.917 1.913 3.834 1.913 8.625v5.75c0 4.792 1.917 6.709 6.708 6.709h5.75c4.792 0 6.709-1.917 6.709-6.709v-1.916" stroke="currentColor" stroke-width="2.02" stroke-linecap="round" stroke-linejoin="round" />
@@ -199,12 +200,12 @@
                       <% end %>
                     </div>
                   <% end %>
-                  <% if imported %>
-                    <div class="block"><%= row_content %></div>
-                  <% else %>
+                  <% if editable %>
                     <%= link_to edit_calendar_event_path(event), class: "block no-underline" do %>
                       <%= row_content %>
                     <% end %>
+                  <% else %>
+                    <div class="block"><%= row_content %></div>
                   <% end %>
                   <% if idx < events.length - 1 %>
                     <div class="ml-0 w-[337px] h-0 border-t" style="border-color:#000;opacity:0.5"></div>
