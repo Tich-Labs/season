@@ -157,7 +157,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_empty doc.css("form form")
   end
 
-  test "GET /settings/calendar keeps connect buttons usable when native Stimulus events are lost" do
+  test "GET /settings/calendar wires both connect buttons without inline JavaScript" do
     get calendar_settings_path, headers: {"User-Agent" => "Season Native/1.0 Hotwire Native iOS"}
 
     doc = Nokogiri::HTML(response.body)
@@ -165,7 +165,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 2, buttons.size
     buttons.each do |button|
-      assert_includes button["onclick"].to_s, "style.display='flex'"
+      assert_nil button["onclick"]
+      assert button.ancestors('[data-controller="calendar-sync-sheet"]').first
+        .at_css('[data-calendar-sync-sheet-target="sheet"]')
     end
   end
 
