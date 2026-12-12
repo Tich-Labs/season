@@ -13,7 +13,8 @@ class InformationControllerTest < ActionDispatch::IntegrationTest
 
   test "GET /information back link falls back to calendar when there's no history" do
     get information_path
-    assert_match(/window\.history\.length > 1.*window\.history\.back\(\)/, response.body)
+    assert_match(/data-controller="history-back"/, response.body)
+    assert_match(/data-action="click->history-back#back"/, response.body)
     assert_match(/href="#{Regexp.escape(user_root_path)}"/, response.body)
   end
 
@@ -32,7 +33,8 @@ class InformationControllerTest < ActionDispatch::IntegrationTest
 
   test "GET /information/:phase back link falls back to phase list when there's no history" do
     get information_phase_path("menstrual")
-    assert_match(/window\.history\.length > 1.*window\.history\.back\(\)/, response.body)
+    assert_match(/data-controller="history-back"/, response.body)
+    assert_match(/data-action="click->history-back#back"/, response.body)
     assert_match(/href="#{Regexp.escape(information_path)}"/, response.body)
   end
 
