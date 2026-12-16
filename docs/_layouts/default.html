@@ -117,36 +117,42 @@
 
     <nav class="sidenav">
       <div class="sidenav-section">
-        <span class="sidenav-label">Start Here</span>
-        <a href="{{ site.baseurl }}/overview.html" {% if page.url contains 'overview' %}class="active"{% endif %}>Project Overview</a>
-      </div>
-
-      <div class="sidenav-section">
         <span class="sidenav-label">Getting Started</span>
-        <a href="{{ site.baseurl }}/userjourney.html" {% if page.url contains 'userjourney' %}class="active"{% endif %}>User Journey</a>
+        <a href="{{ site.baseurl }}/BETA_CHANGELOG.html" {% if page.url contains 'BETA_CHANGELOG' %}class="active"{% endif %}>Beta Changelog</a>
         <a href="{{ site.baseurl }}/screenslist.html" {% if page.url contains 'screenslist' %}class="active"{% endif %}>Screens &amp; Routes</a>
-        <a href="{{ site.baseurl }}/BACKLOG.html" {% if page.url contains 'BACKLOG' %}class="active"{% endif %}>Backlog</a>
-        <a href="{{ site.baseurl }}/M2-OAUTH-SETUP.html" {% if page.url contains 'OAUTH' %}class="active"{% endif %}>OAuth Setup</a>
-        <a href="{{ site.baseurl }}/STORE-DEPLOYMENT.html" {% if page.url contains 'STORE' %}class="active"{% endif %}>Store Deployment</a>
-        <a href="{{ site.baseurl }}/NATIVE-PARITY-PLAN.html" {% if page.url contains 'NATIVE-PARITY' %}class="active"{% endif %}>Native Parity Plan</a>
-      </div>
-
-      <div class="sidenav-section">
-        <span class="sidenav-label">Audit &amp; Reports</span>
-        <a href="{{ site.baseurl }}/AUDIT-2026-04-10.html" {% if page.url contains 'AUDIT-2026-04-10' %}class="active"{% endif %}>Audit Report</a>
-        <a href="{{ site.baseurl }}/AUDIT-2026-10-01-SECURITY.html" {% if page.url contains 'AUDIT-2026-10-01' %}class="active"{% endif %}>Security Audit — Beta Readiness</a>
-        <a href="{{ site.baseurl }}/STYLING-AUDIT.html" {% if page.url contains 'STYLING' %}class="active"{% endif %}>Styling Audit</a>
-        <a href="{{ site.baseurl }}/STAKEHOLDER-REPORT-2026-04-15.html" {% if page.url contains 'STAKEHOLDER' %}class="active"{% endif %}>Stakeholder Report</a>
-        <a href="{{ site.baseurl }}/beta-legal-questions.html" {% if page.url contains 'beta-legal' %}class="active"{% endif %}>Beta Legal Q&amp;A</a>
+        <a href="{{ site.baseurl }}/STORE-DEPLOYMENT.html" {% if page.url contains 'STORE-DEPLOYMENT' %}class="active"{% endif %}>Store Deployment</a>
       </div>
 
       <div class="sidenav-section">
         <span class="sidenav-label">Reference</span>
         <a href="{{ site.baseurl }}/figma_nodes.html" {% if page.url contains 'figma' %}class="active"{% endif %}>Figma Nodes</a>
         <a href="{{ site.baseurl }}/userdata.html" {% if page.url contains 'userdata' %}class="active"{% endif %}>User Data &amp; Privacy</a>
-        <a href="{{ site.baseurl }}/app_documentation.html" {% if page.url contains 'app_doc' %}class="active"{% endif %}>App Documentation</a>
-        <a href="{{ site.baseurl }}/ios.html" {% if page.url contains '/ios' %}class="active"{% endif %}>iOS Integration</a>
-        <a href="{{ site.baseurl }}/testing_steps.html" {% if page.url contains 'testing_steps' %}class="active"{% endif %}>Testing Steps</a>
+      </div>
+
+      <div class="sidenav-section">
+        <span class="sidenav-label">OAuth / Social Auth</span>
+        <a href="{{ site.baseurl }}/social-auth/DECISION-LOG.html" {% if page.url contains 'DECISION-LOG' %}class="active"{% endif %}>Decision &amp; Progress Log</a>
+        <a href="{{ site.baseurl }}/social-auth/REMEDIATION-PLAN.html" {% if page.url contains 'REMEDIATION' %}class="active"{% endif %}>Remediation Plan</a>
+        <a href="{{ site.baseurl }}/social-auth/ADR-001-native-authentication.html" {% if page.url contains 'ADR-001' %}class="active"{% endif %}>ADR-001: Native Authentication</a>
+        <a href="{{ site.baseurl }}/social-auth/APPLE-ARCHITECTURE-DECISION.html" {% if page.url contains 'APPLE-ARCHITECTURE' %}class="active"{% endif %}>Apple Architecture Decision</a>
+        <a href="{{ site.baseurl }}/social-auth/BRANDING-REVIEW.html" {% if page.url contains 'BRANDING-REVIEW' %}class="active"{% endif %}>Provider Button Branding</a>
+        <a href="{{ site.baseurl }}/social-auth/DATABASE-DRIFT.html" {% if page.url contains 'DATABASE-DRIFT' %}class="active"{% endif %}>Database Drift Findings</a>
+        <a href="{{ site.baseurl }}/social-auth/E2E-TEST-CHECKLIST.html" {% if page.url contains 'E2E-TEST-CHECKLIST' %}class="active"{% endif %}>E2E Test Checklist</a>
+        <a href="{{ site.baseurl }}/social-auth/EXTERNAL-CONFIG-CHECKLIST.html" {% if page.url contains 'EXTERNAL-CONFIG-CHECKLIST' %}class="active"{% endif %}>External Config Checklist</a>
+        <a href="{{ site.baseurl }}/social-auth/HEALTH-DATA-CONSENT-ASSESSMENT.html" {% if page.url contains 'HEALTH-DATA-CONSENT' %}class="active"{% endif %}>Health-Data Consent Assessment</a>
+        <a href="{{ site.baseurl }}/social-auth/HOTFIX-OAUTH-LOGGING.html" {% if page.url contains 'HOTFIX-OAUTH' %}class="active"{% endif %}>OAuth Log Redaction (Hotfix)</a>
+        <a href="{{ site.baseurl }}/social-auth/INCIDENT-ASSESSMENT-OAUTH-LOGGING.html" {% if page.url contains 'INCIDENT-ASSESSMENT' %}class="active"{% endif %}>Incident: OAuth Logging</a>
+        <a href="{{ site.baseurl }}/social-auth/MIGRATION-SAFETY.html" {% if page.url contains 'MIGRATION-SAFETY' %}class="active"{% endif %}>Migration Safety</a>
+        <a href="{{ site.baseurl }}/social-auth/PLAYWRIGHT-REPORT.html" {% if page.url contains 'PLAYWRIGHT-REPORT' %}class="active"{% endif %}>Playwright Report</a>
+        <a href="{{ site.baseurl }}/social-auth/VERIFICATION-MATRIX.html" {% if page.url contains 'VERIFICATION-MATRIX' %}class="active"{% endif %}>Verification Matrix</a>
+      </div>
+
+      <div class="sidenav-section">
+        <span class="sidenav-label">Legal</span>
+        <a href="{{ site.baseurl }}/privacy.html" {% if page.url contains '/privacy.html' %}class="active"{% endif %}>Privacy Notice (EN)</a>
+        <a href="{{ site.baseurl }}/privacy-de.html" {% if page.url contains 'privacy-de' %}class="active"{% endif %}>Privacy Notice (DE)</a>
+        <a href="{{ site.baseurl }}/terms.html" {% if page.url contains '/terms.html' %}class="active"{% endif %}>Terms of Participation (EN)</a>
+        <a href="{{ site.baseurl }}/terms-de.html" {% if page.url contains 'terms-de' %}class="active"{% endif %}>Terms of Participation (DE)</a>
       </div>
     </nav>
 
