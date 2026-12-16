@@ -13,7 +13,7 @@ This is the running record for the Oct 7 beta. Add a dated entry here for every 
 - Security audit: Brakeman clean, bundler-audit clean after `rack-protection` `4.2.2`, importmap clean, npm audit clean. Manual P1/P2/P3 findings remain tracked separately.
 - Trello fixing list: safe-area, menu, and top-bar issues are fixed.
 - Trello testing list: streak counter, Google Calendar 500/OAuth config, and translations are fixed. “Track your day” is regression-only.
-- Apple Calendar import-only is implemented through iCloud CalDAV. Production connection is still unverified. Copper IUD has a copy-only commit but is still not marked done in Trello.
+- Apple Calendar two-way sync is implemented through iCloud CalDAV (parity with Google). Production connection is still unverified. Copper IUD has a copy-only commit but is still not marked done in Trello.
 
 ## 2026-10-08
 
@@ -85,50 +85,22 @@ This is the running record for the Oct 7 beta. Add a dated entry here for every 
 - Restored Play package `com.onrender.seasonv2.rubynative` in Gradle, Android CI fallback, App Links, tests, README, and deployment docs after a conflicting change to `com.seasonapp.android`.
 - Android local release signing works from gitignored `android/keystore.properties` or `ANDROID_KEY_*` env vars; unsigned AABs remain the CI/r0adkll path.
 - iOS CI now uses the `xcode-27` runner and fails fast unless the iOS 27 SDK is present; IPA is still downloaded and uploaded via Transporter.
+- `dc8a961` — Native password-reset deep links: Rails serves `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`; iOS and Android route `/users/password/*` and `/password/*` through the Hotwire Native navigator with `presentation: replace`.
 
 ## 2026-12-12
 
-- Apple Calendar (iCloud CalDAV): connect now verifies credentials, imports events immediately in import-only mode, and saves the connection atomically; manual sync handles auth failures cleanly. Removed the iOS-native EventKit connect path in favor of the CalDAV form (password visibility toggle). Updated README/domain references for `app.season.vision`.
+- `e741267` — Editable two-way Google Calendar sync: connecting Google Calendar now imports events immediately and shares one import path (`GoogleCalendarImportService`) for connect and “Sync now”; duplicate Google event IDs are scoped per user; production OAuth always uses the canonical callback URI to prevent `redirect_uri_mismatch`.
+- `0a3d360` — Aligned the Apple Calendar sync settings layout.
+- `5adfdea` — Fixed two-way calendar sync persistence and CSP warnings.
+- `0989d40` — Added accordion collapse to the calendar sync settings page.
+- `513ffe7` — Completed iCloud (CalDAV) two-way sync parity with Google: connect-time sync-direction choice (`one_way` / `two_way`), one-way import, and two-way backfill of existing Season events. Apple calendar sync is now done.
+- `7b27505` — Fixed stale information back-link tests.
+- Apple Calendar (iCloud CalDAV): connect verifies credentials, imports events immediately, and saves the connection atomically; manual sync handles auth failures cleanly. Removed the iOS-native EventKit connect path in favor of the CalDAV form (password visibility toggle). Updated README/domain references for `app.season.vision`.
 
-## Current working tree — not committed yet
+## 2026-12-16
 
-### Google Calendar import fixes
-
-- Connecting Google Calendar now imports events immediately instead of only storing OAuth tokens.
-- Added `GoogleCalendarImportService` so connect and “Sync now” use the same import path.
-- Duplicate Google event IDs are scoped per user, so one user's event no longer blocks another user's import.
-- Production Google Calendar OAuth now always uses `https://seasonv2.onrender.com/settings/google_calendar_callback`, preventing stale localhost/proxy hosts from causing `redirect_uri_mismatch`.
-- Local development uses `http://127.0.0.1:3000/settings/google_calendar_callback` from gitignored `.env`; Google Cloud must register that URI for local testing.
-
-### Calendar sync direction work in progress
-
-- Connect-time sync-direction choice (`one_way` / `two_way`) is being added under Settings → Calendar.
-- Persists direction changes, imports Google events in one-way mode, and backfills existing Season events when switching to two-way.
-- Clears stale Google credentials on authorization failure.
-- Apple calendar sync is not done.
-
-### Password reset deep-link UX
-
-- Best UX agreed: reset email opens a verified web link; on installed native apps it should open Season via Universal Links / App Links, show the reset page in the native stack, and return the user to the app after success.
-- Rails now serves:
-  - `/.well-known/apple-app-site-association`
-  - `/.well-known/assetlinks.json`
-- iOS now declares `applinks:seasonv2.onrender.com` and routes eligible `NSUserActivity` web URLs through the Hotwire Native navigator.
-- Android now declares a verified `VIEW` intent filter for `seasonv2.onrender.com` password reset paths and routes incoming App Link intents through the Hotwire Native navigator.
-- Native path configuration now treats `/users/password/*` and `/password/*` as `presentation: replace`, so an expired/reset token screen is not left stacked in the navigation history.
-
-### Android signing/deployment in progress
-
-- Local release signing support via gitignored `android/keystore.properties` or `ANDROID_KEY_*` environment variables.
-- Gitignore now ignores keystore/signing artifacts.
-- Package ID in Gradle, CI fallback, App Links controller, and docs reconciled to `com.onrender.seasonv2.rubynative` (the app in Play Console).
-- Remaining GitHub secrets must be added before Android CI can upload to Play.
-
-### Miscellaneous working-tree changes
-
-- Added a 44×44 minimum touch target for `.toggle-btn` and rebuilt Tailwind.
-- Added `ios_native?` detection to distinguish iOS EventKit-capable clients from Android/web CalDAV fallback.
-- `Season.code-workspace` is an untracked IDE workspace file, not an app change.
+- `5e10a5c` — Added the two Google-required privacy sections (sensitive-data protection mechanisms, and how Google user data is shared/transferred/disclosed) and reformatted the in-app privacy policy with summary, data-processing, and service-provider tables.
+- `8209544` — Fixed the team docs site navigation (removed 404 links) and added team-facing legal pages (privacy + terms, EN + DE).
 
 ## Operational notes
 

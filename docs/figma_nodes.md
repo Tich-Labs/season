@@ -286,7 +286,7 @@ This file lists all Figma node links for each milestone, clearly separated for e
 
 ---
 
-## Milestone #: Tracking (64 screens)
+## Milestone 3: Tracking (64 screens)
 
 | #  | Figma Node Link |
 |----|----------------|

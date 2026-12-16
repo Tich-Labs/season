@@ -4,7 +4,7 @@ layout: default
 
 # Season — User Data Map & Privacy Architecture
 
-**Last updated:** 6 October 2026 (P1 items + Sentry PII scrubbing + log parameter filter restored — see Implementation Log)
+**Last updated:** 16 December 2026 (calendar/iCloud credential fields, consent ledger, and device/auth tables — see Implementation Log)
 **Audience:** Engineering, Product, Legal
 
 ---
@@ -34,29 +34,37 @@ Four tiers. Handling rules differ per tier.
 
 ## Full Data Inventory
 
-### Table: `users` (Identity + Auth + Health — current state)
+### Table: `users` (Identity + Auth + Health + Calendar credentials — current state)
 
-| Column | Tier | Purpose | Privacy note |
-|--------|------|---------|-------------|
+| Column(s) | Tier | Purpose | Privacy note |
+|-----------|------|---------|-------------|
 | `id` | System | Internal PK | Never exposed externally |
+| `public_id` | System | External UUID reference | Opaque; safe for exports/Sentry (see below) |
 | `email` | **Identity** | Login, account recovery | Tier 1 — guard in all exports/admin |
 | `name` | **Identity** | Personalisation | Tier 1 — guard in all exports/admin |
+| `avatar_url`, `avatar_preset` | Identity | Profile image | Guard in exports |
 | `encrypted_password` | System | Auth | Never readable |
+| `pin_digest` | System | App PIN (hashed) | Never readable |
+| `google_uid`, `facebook_uid`, `apple_uid` | System | OAuth identifiers | Never expose |
+| `google_access_token`, `google_refresh_token`, `google_token_expires_at`, `google_calendar_email` | System | Google Calendar OAuth credentials | Treat as credentials — never log |
+| `icloud_email`, `icloud_app_password` | System | iCloud CalDAV credentials (app-specific password) | Sensitive — third-party password stored; never log |
+| `calendar_sync_level`, `icloud_calendar_sync_level` | Behavioural | Sync direction (`off`/`one_way`/`two_way`) | Low sensitivity |
+| `show_appointments`, `show_google_appointments`, `show_icloud_appointments`, `show_moonphases`, `show_cycledays`, `show_week_numbers`, `show_forecast`, `show_prediction`, `show_phases`, `show_superpowers`, `show_tracked_days`, `hide_past_events`, `week_start_day` | Behavioural | Calendar/display preferences | Low sensitivity |
+| `notification_preferences` | Behavioural | Push/reminder prefs (JSON) | Low sensitivity |
 | `birthday` | **Health** | Age-based cycle insight | Should move to health profile (see below) |
-| `last_period_start` | **Health** | Cycle calculation | Should move to health profile |
-| `cycle_length` | **Health** | Cycle calculation | Should move to health profile |
-| `period_length` | **Health** | Cycle display | Should move to health profile |
-| `has_regular_cycle` | **Health** | Onboarding context | Should move to health profile |
-| `contraception_type` | **Health** | Birth control tracking | Should move to health profile |
-| `uses_hormonal_birth_control` | **Health** | Cycle context | Should move to health profile |
+| `last_period_start`, `last_period_end` | **Health** | Cycle calculation | Should move to health profile |
+| `cycle_length`, `period_length` | **Health** | Cycle calculation/display | Should move to health profile |
+| `has_regular_cycle`, `uses_hormonal_birth_control`, `contraception_type` | **Health** | Birth control context | Should move to health profile |
+| `cycle_stage_reminder`, `birth_control_reminder` | **Health** | Reminder flags | Should move to health profile |
 | `food_preference` | **Health** | Nutrition tips — filtered via `CyclePhaseContent.for(dietary_preference:)` and mailer | Should move to health profile |
 | `life_stage` | **Health** | App context | Should move to health profile |
 | `language` | Behavioural | i18n preference | Low sensitivity |
+| `onboarding_completed`, `tester_tour_seen_at` | Behavioural | Progress flags | Low sensitivity |
 | `plan` | System | Subscription tier | Low sensitivity |
-| `google_uid`, `facebook_uid`, `apple_uid` | System | OAuth | Never expose |
-| `invite_token` | System | Invite flow | Rotate after use |
-| `admin` | System | Access control | Never expose |
-| Devise tokens (`reset_password_token` etc.) | System | Auth | Expire, never log |
+| `admin`, `secret_tester` | System | Access control flags | Never expose |
+| `invite_token`, `invite_token_expires_at`, `invite_accepted_at` | System | Invite flow | Rotate after use |
+| `email_bounce_type`, `email_bounced_at` | System | Email delivery status | Low sensitivity |
+| Devise tokens (`reset_password_token`, `confirmation_token`, `remember_created_at`, …) | System | Auth | Expire, never log |
 
 > **Current problem:** Tier 1 (Identity) and Tier 2 (Health) columns are co-located in the `users` table. A single table breach exposes both. See Target Architecture below.
 
@@ -141,19 +149,91 @@ Linked to `user_id`. Streak counts and milestones — low sensitivity, no health
 
 ---
 
-### Table: `launch_signups` — Identity (Pre-auth)
+### Table: `beta_testers` — Identity (Pre-auth)
 
 | Column | Tier | Notes |
 |--------|------|-------|
-| `email` | **Identity** | Waitlist only |
+| `email` | **Identity** | Beta waitlist |
+| `name` | **Identity** | Tester name |
+| `platform` | Behavioural | ios / android |
+| `beta_consent`, `status` | System | Consent flag + invite status |
 
-> No health data. Used only for launch notification. Delete or anonymise after first email send.
+> No health data. Used only for beta invitation. The consent moment is captured separately in `consent_records` (see below). The old `launch_signups` waitlist table has been removed.
 
 ---
 
-### Table: `cycle_phase_contents` — System/Content
+### Table: `cycle_phase_contents` / `cycle_day_contents` — System/Content
 
-Static educational content — no user data. No privacy concern.
+Static educational content (localized, per phase and per cycle day) — no user data. No privacy concern.
+
+### Table: `consent_records` / `user_consents` — Consent Ledger (Identity-linked)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `consent_type` | System | terms / age_18 / health_data / survey_contact |
+| `granted` | System | Boolean |
+| `doc_version`, `text_sha256` | System | Versioned consent text + content hash |
+| `language`, `user_agent`, `ip_address` | Identity-adjacent | Consent context (evidence only) |
+| `user_id` / `beta_tester_id` | System | FK to the subject |
+
+> Records the GDPR Art. 9 consent moment with a content hash and version — audit-grade. `ip_address` / `user_agent` are captured for consent evidence, not analytics.
+
+### Table: `policy_acceptances` — Policy Acceptance (Identity-linked)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `policy` | System | terms / privacy |
+| `version`, `content_sha256` | System | Which policy version was accepted |
+| `accepted_at`, `language`, `source` | System | Acceptance context (`email_registration` / `policy_gate` / `beta_ledger`) |
+| `user_id` | System | FK |
+
+> Links a user to the exact policy version they accepted.
+
+### Table: `webauthn_credentials` — Passkeys (System)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `credential_id`, `public_key`, `sign_count`, `label` | System | WebAuthn passkey material |
+
+> No PII. Never export.
+
+### Tables: `native_devices`, `push_subscriptions` — Device / Push (System)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `device_token`, `platform`, `app_version` | System | APNs token (iOS) |
+| `endpoint`, `p256dh_key`, `auth_key`, `device_type` | System | Web Push subscription |
+
+> Device tokens are identifiers, not PII. Store minimally; delete on logout/uninstall.
+
+### Table: `native_login_tickets` — Native Login (System)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `token_digest`, `code_challenge`, `expires_at`, `used_at` | System | Single-use PKCE login tickets |
+
+> Short-lived, single-use. No PII.
+
+### Table: `reminders` — Behavioural
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `name`, `reminder_type`, `time`, `message`, `active` | Behavioural | User reminders (period, pill, etc.) |
+
+### Table: `period_starts` — Health (Special Category)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `started_on` | **Health** | Period start date |
+
+### Table: `weekly_feedback_responses` — Behavioural (Identity-linked)
+
+| Column | Tier | Notes |
+|--------|------|-------|
+| `week_number`, `selected_option`, `response_text` | Behavioural | Free text — treat as sensitive |
+| `user_id` | System | FK |
+
+> `response_text` is free text and can contain health/PII detail.
 
 ---
 
@@ -205,20 +285,14 @@ user_health_profiles table (Health only, FK: user_id)
 
 ## Pseudonymous ID
 
-Add a `uuid` (random v4) to each user. This becomes the **external reference** used in:
+`users.public_id` is a random v4 UUID (implemented 21 April 2026 — see Implementation Log). It is the **external reference** used in:
 
 - Admin CSV exports
 - Any future analytics
-- Error tracking (Sentry — never log email in breadcrumbs)
-- Trello feedback cards (currently forwarded with `user_id` — should use UUID)
+- Error tracking (Sentry — `ApplicationController#set_sentry_user_context` tags `public_id`, never email)
+- Trello feedback cards
 
 The UUID is not guessable and is not the database primary key. Knowing a UUID gives you no route to email or name without direct database access.
-
-```ruby
-# Migration target
-add_column :users, :public_id, :uuid, default: -> { "gen_random_uuid()" }, null: false
-add_index :users, :public_id, unique: true
-```
 
 ---
 
