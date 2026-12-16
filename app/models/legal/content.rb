@@ -7,11 +7,12 @@ class Legal::Content
   LANGUAGES = %w[de en].freeze
   TYPES = %w[terms privacy].freeze
 
-  # The authored documents only ever use <p> and <h4> and carry no attributes,
-  # so the allowlist is deliberately minimal. Anything else -- <script>,
-  # <iframe>, event handlers, javascript: URLs -- is dropped rather than
-  # trusted, which means a mistake in an authored file cannot inject code.
-  ALLOWED_TAGS = %w[p h4 ul ol li strong em b i br].freeze
+  # The authored documents only ever use headings, paragraphs, lists, and (for
+  # the three summary/data tables) table markup, and carry no attributes, so
+  # the allowlist is deliberately minimal. Anything else -- <script>, <iframe>,
+  # event handlers, javascript: URLs -- is dropped rather than trusted, which
+  # means a mistake in an authored file cannot inject code.
+  ALLOWED_TAGS = %w[p h4 ul ol li strong em b i br table thead tbody tr th td].freeze
   ALLOWED_ATTRIBUTES = [].freeze
 
   def self.find(type:, locale:, version: nil)

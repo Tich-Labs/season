@@ -675,6 +675,25 @@
 .beta-legal__wrapper h1 { font-size: 20px; color: var(--beta-brand); margin: 0 0 12px; }
 .beta-legal__wrapper h4 { margin: 14px 0 2px; color: var(--beta-brand); font-size: 12.5px; }
 .beta-legal__wrapper p { margin: 0; }
+.beta-legal__wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 6px;
+  font-size: 12px;
+  background: var(--beta-card);
+}
+.beta-legal__wrapper th,
+.beta-legal__wrapper td {
+  border: 1px solid var(--beta-line);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.beta-legal__wrapper th {
+  background: var(--beta-soft);
+  color: var(--beta-brand);
+  font-size: 12px;
+}
 /* Placeholder for the full-document link. Dashed and muted so it reads as an
    unbuilt slot, not a working link. */
 .beta-link--pending {
